@@ -1,0 +1,244 @@
+╔════════════════════════════════════════════════════════════════════════╗
+║                                                                        ║
+║   ESM SALTA PWA v1.0.0 - PUNTOS CLAVE PARA IMPLEMENTACIÓN             ║
+║                                                                        ║
+╚════════════════════════════════════════════════════════════════════════╝
+
+🔴 CRÍTICO - HACER ANTES DE USAR:
+
+1. REEMPLAZAR SPREADSHEET_ID EN Code.gs (línea 2)
+   ├─ Crear Google Sheet
+   ├─ Copiar ID de la URL
+   └─ Pegar en: const SPREADSHEET_ID = 'TU_ID_AQUI';
+
+2. REEMPLAZAR GOOGLE_APPS_SCRIPT_URL EN app.js (línea ~15)
+   ├─ Desplegar Google Apps Script
+   ├─ Copiar URL de despliegue
+   └─ Pegar en: const GOOGLE_APPS_SCRIPT_URL = 'https://...';
+
+3. CREAR USUARIO DE PRUEBA EN GOOGLE SHEETS
+   ├─ Pestaña "usuarios"
+   ├─ Agregar: 12345678 | 123456 | Juan | Pérez | docente | activo
+   └─ Guardar
+
+═══════════════════════════════════════════════════════════════════════════
+
+⚡ RÁPIDO - IMPLEMENTACIÓN EN 10 PASOS:
+
+Paso 1: Crear Google Sheet
+        → Google Drive → Nuevo → Hoja de cálculo
+        
+Paso 2: Copiar ID
+        → URL contiene: /spreadsheets/d/[ID]/edit
+        
+Paso 3: Ir a script.google.com
+        → Crear nuevo proyecto
+        
+Paso 4: Pegar Code.gs
+        → Copiar todo el código de pwa/backend/Code.gs
+        → Pegar en editor
+        
+Paso 5: Reemplazar SPREADSHEET_ID
+        → Línea 2 de Code.gs
+        → Pegar ID de Google Sheet
+        
+Paso 6: Ejecutar y autorizar
+        → Click Ejecutar
+        → Autorizar permisos
+        
+Paso 7: Desplegar
+        → Click Desplegar → Nueva implementación
+        → Tipo: Web app
+        → Copiar URL
+        
+Paso 8: Actualizar app.js
+        → Buscar: GOOGLE_APPS_SCRIPT_URL
+        → Pegar URL de despliegue
+        
+Paso 9: Crear usuario
+        → Google Sheets → Pestaña usuarios
+        → Agregar: 12345678 | 123456 | Juan | Pérez | docente | activo
+        
+Paso 10: Probar
+        → Abrir https://escuelademusicasalta.com/pwa/
+        → Login: 12345678 / 123456
+
+═══════════════════════════════════════════════════════════════════════════
+
+📝 DATOS IMPORTANTES A GUARDAR:
+
+□ URL de Google Apps Script
+  ___________________________________________________________
+
+□ ID de Google Sheet
+  ___________________________________________________________
+
+□ Usuarios y PINs creados
+  Usuario 1: ________________ PIN: ______
+  Usuario 2: ________________ PIN: ______
+  Usuario 3: ________________ PIN: ______
+
+□ Coordenadas GPS de institución (si cambias):
+  Latitud: ________________
+  Longitud: ________________
+  Radio: ________________ metros
+
+═══════════════════════════════════════════════════════════════════════════
+
+⚠️  ADVERTENCIAS IMPORTANTES:
+
+1. ✓ USAR HTTPS (GitHub Pages proporciona automáticamente)
+   ✗ NO usar HTTP en producción
+   
+2. ✓ GUARDAR URL DE GOOGLE APPS SCRIPT EN LUGAR SEGURO
+   ✗ NO compartir públicamente
+
+3. ✓ CAMBIAR USUARIO DE PRUEBA (12345678) DESPUÉS DE TESTING
+   ✗ NO dejar credenciales de prueba en producción
+
+4. ✓ HACER BACKUPS DE GOOGLE SHEETS REGULARMENTE
+   ✗ NO confiar solo en Google para respaldos
+
+5. ✓ VALIDAR GPS EN SERVIDOR (ya implementado)
+   ✗ NO confiar en GPS del cliente
+
+6. ✓ USAR PIN DE 6 DÍGITOS
+   ✗ NO permitir PINs cortos (ej: 123)
+
+═══════════════════════════════════════════════════════════════════════════
+
+🧪 VERIFICACIÓN RÁPIDA:
+
+1. ¿Puedo hacer login?
+   → Sí ✓ → Ir al paso siguiente
+   → No ✗ → Verificar URL en app.js
+
+2. ¿Puedo registrar fichaje?
+   → Sí ✓ → Ir al paso siguiente
+   → No ✗ → Verificar SPREADSHEET_ID en Code.gs
+
+3. ¿Aparece en Historial?
+   → Sí ✓ → Ir al paso siguiente
+   → No ✗ → Revisar logs en Google Sheets pestaña "auditoria"
+
+4. ¿Se instala como app?
+   → Sí ✓ → Listo para producción
+   → No ✗ → Verificar manifest.json
+
+═══════════════════════════════════════════════════════════════════════════
+
+📱 TESTING RÁPIDO:
+
+PRUEBA 1: Login
+  Entrada: DNI 12345678, PIN 123456
+  Resultado esperado: Entra al Dashboard
+
+PRUEBA 2: Fichaje Personal
+  Click "Fichaje Personal" → "Registrar Ingreso" → Permite GPS → PIN 123456
+  Resultado esperado: Muestra confirmación
+
+PRUEBA 3: Fichaje Terminal
+  Click "Fichaje Terminal" → DNI 12345678 → PIN 123456 → "INGRESO"
+  Resultado esperado: Muestra confirmación verde
+
+PRUEBA 4: Historial
+  Click "Historial"
+  Resultado esperado: Muestra los fichajes registrados
+
+PRUEBA 5: Offline
+  DevTools → Network → Offline → Recarga página
+  Resultado esperado: Funciona (cargado desde caché)
+
+═══════════════════════════════════════════════════════════════════════════
+
+🐛 PROBLEMAS COMUNES Y SOLUCIONES:
+
+PROBLEMA: "No se conecta al servidor"
+SOLUCIÓN: Verificar que la URL en app.js esté correcta
+         → Copiar nuevamente de Google Apps Script
+
+PROBLEMA: "Usuario no encontrado"
+SOLUCIÓN: Verificar que el usuario exista en Google Sheets
+         → Revisar pestaña "usuarios"
+         → Verificar DNI exactamente igual
+
+PROBLEMA: "Geolocalización no funciona"
+SOLUCIÓN: Verificar que esté en HTTPS
+         → En iOS, verificar permisos en Settings
+         → En Android, verificar GPS activado
+
+PROBLEMA: "Service Worker error"
+SOLUCIÓN: Limpiar caché
+         → Ctrl+Shift+Supr → "Cookies and other site data"
+         → Recargar página
+
+PROBLEMA: "No funciona offline"
+SOLUCIÓN: Esperar a que Service Worker se instale
+         → Espera 30 segundos después de primer acceso
+         → DevTools → Application → Service Workers
+
+═══════════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTACIÓN POR USUARIO:
+
+USUARIO FINAL (Docentes):
+  → Leer: README.md
+  → Tiempo: 5 minutos
+  
+ADMINISTRADOR:
+  → Leer: INICIO-RAPIDO.md → INSTALACION.md
+  → Tiempo: 1-2 horas
+  
+QA/TESTING:
+  → Usar: TESTING.md (35 casos)
+  → Tiempo: 2-3 horas
+  
+TÉCNICO/DEVELOPER:
+  → Leer: ENTREGA.md → INSTALACION.md
+  → Revisar: Code.gs, app.js, service-worker.js
+  → Tiempo: 3-4 horas
+  
+PROJECT MANAGER:
+  → Usar: CHECKLIST-IMPLEMENTACION.md
+  → Tiempo: 10-14 horas total
+
+═══════════════════════════════════════════════════════════════════════════
+
+✨ FUNCIONALIDADES INCLUIDAS:
+
+✓ Autenticación DNI + PIN
+✓ Fichaje personal con GPS
+✓ Fichaje terminal (escritorio)
+✓ Historial con filtros y exportación
+✓ Service Worker con caché
+✓ Offline completo
+✓ Instalable como PWA
+✓ Responsive (móvil/tablet/desktop)
+✓ Google Sheets como base de datos
+✓ Google Apps Script como backend
+✓ Auditoría de acciones
+✓ Bloqueo por intentos fallidos
+✓ Tokens con expiración 24h
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 PRÓXIMO PASO:
+
+1. LEE: pwa/INICIO-RAPIDO.md (5 minutos)
+   
+2. SIGUE: Los 3 pasos de configuración (1-2 horas)
+   
+3. PRUEBA: Los 5 tests rápidos de arriba
+   
+4. DOCUMENTA: Los datos importantes
+   
+5. ¡LISTO!: Deployer en GitHub Pages
+
+═══════════════════════════════════════════════════════════════════════════
+
+Versión: 1.0.0
+Estado: Listo para Producción
+Última actualización: Diciembre 2026
+
+Escuela Superior de Música de Salta N.º 6003
+Sistema de Gestión Integrado - PWA

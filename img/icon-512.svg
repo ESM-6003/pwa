@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#7f0017"/>
+  <circle cx="256" cy="210" r="80" fill="#fff"/>
+  <path d="M 100 350 Q 100 290 256 290 Q 412 290 412 350 L 412 512 L 100 512 Z" fill="#fff"/>
+  <text x="256" y="430" font-size="60" text-anchor="middle" fill="#7f0017" font-weight="bold">ESM</text>
+</svg>

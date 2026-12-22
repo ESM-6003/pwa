@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="PWA - Escuela Superior de Música de Salta. Gestión administrativa y académica.">
+  <meta name="theme-color" content="#7f0017">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ESM Salta">
+
+  <title>ESM Salta - Sistema de Gestión</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="img/icon-192.png">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/pwa-style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Protección contra zoom -->
+  <style>
+    input[type="submit"],
+    input[type="button"],
+    button {
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Contenedor principal -->
+  <div id="app" class="app-container">
+    <!-- Barra de estado / Encabezado -->
+    <header id="app-header" class="app-header" style="display: none;">
+      <div class="header-content">
+        <button id="btn-menu" class="btn-icon" style="display: none;">
+          <span>☰</span>
+        </button>
+        <h1 class="header-title">ESM Salta</h1>
+        <div id="user-menu" class="user-menu" style="display: none;">
+          <span id="user-name"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navegación lateral (Drawer) -->
+    <nav id="app-drawer" class="app-drawer" style="display: none;">
+      <div class="drawer-content">
+        <div class="drawer-header">
+          <h2>Menú</h2>
+          <button id="btn-close-drawer" class="btn-icon">✕</button>
+        </div>
+        <ul id="drawer-menu" class="drawer-menu">
+          <!-- Se llena dinámicamente -->
+        </ul>
+        <div class="drawer-footer">
+          <button id="btn-logout" class="btn btn-danger w-100">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Área de contenido principal -->
+    <main id="app-main" class="app-main">
+      <!-- Se llena con módulos dinámicamente -->
+    </main>
+
+    <!-- Overlay para drawer -->
+    <div id="drawer-overlay" class="drawer-overlay" style="display: none;"></div>
+
+    <!-- Indicador de conexión -->
+    <div id="offline-indicator" class="offline-indicator" style="display: none;">
+      📡 Sin conexión a internet
+    </div>
+
+    <!-- Indicador de carga -->
+    <div id="loading-indicator" class="loading-indicator" style="display: none;">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/passkeys.js"></script>
+  <script src="js/geolocation.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  
+  <!-- Módulos -->
+  <script src="js/modules/home.js"></script>
+  <script src="js/modules/fichaje-personal.js"></script>
+  <script src="js/modules/fichaje-terminal.js"></script>
+  <script src="js/modules/historial.js"></script>
+  
+  <!-- Aplicación principal -->
+  <script src="js/app.js" defer></script>
+
+  <!-- Registrar Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(registration => {
+            console.log('[App] Service Worker registrado:', registration.scope);
+          })
+          .catch(error => {
+            console.error('[App] Error registrando Service Worker:', error);
+          });
+      });
+    }
+  </script>
+</body>
+</html>

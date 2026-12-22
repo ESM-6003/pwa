@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline - ESM Salta</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .offline-container {
+      max-width: 500px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .offline-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .info {
+      background: #f0f4ff;
+      border-left: 4px solid #7f0017;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+      text-align: left;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .info strong {
+      display: block;
+      color: #7f0017;
+      margin-bottom: 8px;
+    }
+
+    .info ul {
+      margin-left: 20px;
+      margin-top: 10px;
+    }
+
+    .info li {
+      margin: 5px 0;
+      line-height: 1.4;
+    }
+
+    .actions {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-retry {
+      background: #7f0017;
+      color: white;
+    }
+
+    .btn-retry:hover {
+      background: #5a0010;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(127, 0, 23, 0.3);
+    }
+
+    .btn-home {
+      background: transparent;
+      color: #7f0017;
+      border: 2px solid #7f0017;
+    }
+
+    .btn-home:hover {
+      background: #7f0017;
+      color: white;
+    }
+
+    .footer {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: #dc3545;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-container">
+    <div class="offline-icon">📡</div>
+    
+    <h1>Sin Conexión a Internet</h1>
+    
+    <p class="subtitle">
+      No pudimos conectar con el servidor. Verifica tu conexión a internet y vuelve a intentar.
+    </p>
+
+    <div class="info">
+      <strong><span class="status-indicator"></span>Estado: Sin conexión</strong>
+      <ul>
+        <li>✓ Puedes consultar datos guardados en caché</li>
+        <li>⚠️ Los fichajes se guardarán localmente y se sincronizarán después</li>
+        <li>⚠️ No puedes crear nuevos registros hasta tener conexión</li>
+      </ul>
+    </div>
+
+    <div class="info" style="background: #d1ecf1; border-left-color: #17a2b8;">
+      <strong style="color: #17a2b8;">💡 Recomendación:</strong>
+      <ul style="margin-top: 10px;">
+        <li>Verifica que WiFi o datos móviles estén activados</li>
+        <li>Si ya están activados, estamos experimentando dificultades con el servidor</li>
+        <li>Intenta de nuevo en unos momentos</li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn-retry" onclick="location.reload()">
+        🔄 Reintentar Conexión
+      </button>
+      <button class="btn-home" onclick="window.location.href = 'index.html'">
+        🏠 Volver al Inicio
+      </button>
+    </div>
+
+    <div class="footer">
+      <p>Escuela Superior de Música de Salta N.º 6003</p>
+      <p>Sistema de Gestión v1.0.0</p>
+    </div>
+  </div>
+
+  <script>
+    // Verificar conexión periódicamente
+    function checkConnection() {
+      const online = navigator.onLine;
+      const statusEl = document.querySelector('.status-indicator');
+      
+      if (online) {
+        // Intentar conectar al servidor
+        fetch('index.html', { mode: 'no-cors' })
+          .then(() => {
+            // Conexión restaurada, recargar
+            location.reload();
+          })
+          .catch(() => {
+            // Servidor no disponible
+            console.log('Servidor aún no disponible');
+          });
+      }
+    }
+
+    // Verificar cada 5 segundos
+    setInterval(checkConnection, 5000);
+
+    // También verificar cuando se restaura la conexión
+    window.addEventListener('online', () => {
+      console.log('Conexión restaurada, recargando...');
+      setTimeout(() => location.reload(), 500);
+    });
+
+    // Verificar estado inicial
+    document.addEventListener('DOMContentLoaded', () => {
+      if (navigator.onLine) {
+        // Si aparentemente hay conexión, tal vez sea un error del servidor
+        console.log('El navegador reporta conexión, pero no podemos alcanzar el servidor');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+/**
+ * Responsive Design - Media Queries
+ * Adaptación a diferentes tamaños de pantalla
+ */
+
+/* ============================================================================
+   DISPOSITIVOS MÓVILES (< 576px)
+   ============================================================================ */
+
+@media (max-width: 575px) {
+  :root {
+    --font-size-base: 0.95rem;
+    --spacing-md: 0.875rem;
+    --spacing-lg: 1.25rem;
+  }
+
+  body {
+    padding-top: 0;
+  }
+
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.1rem; }
+
+  .container {
+    padding: var(--spacing-md);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: var(--font-size-sm);
+  }
+
+  .btn-lg {
+    padding: 14px 20px;
+    min-height: 48px;
+  }
+
+  .col-12 { flex: 0 0 100%; }
+  .col-6 { flex: 0 0 100%; }
+  .col-4 { flex: 0 0 100%; }
+  .col-3 { flex: 0 0 100%; }
+
+  .row {
+    gap: var(--spacing-md);
+  }
+
+  .modal {
+    width: 95%;
+    max-width: 100%;
+  }
+
+  .card {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .card-header,
+  .card-body,
+  .card-footer {
+    padding: var(--spacing-md);
+  }
+
+  .text-center-mobile {
+    text-align: center;
+  }
+
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   TABLETS (576px - 992px)
+   ============================================================================ */
+
+@media (min-width: 576px) and (max-width: 992px) {
+  .col-6 { flex: 0 0 calc(50% - var(--spacing-lg)); }
+  .col-4 { flex: 0 0 calc(50% - var(--spacing-lg)); }
+  .col-3 { flex: 0 0 calc(50% - var(--spacing-lg)); }
+
+  .hide-tablet {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   DESKTOP (> 992px)
+   ============================================================================ */
+
+@media (min-width: 992px) {
+  .col-6 { flex: 0 0 calc(50% - var(--spacing-lg)); }
+  .col-4 { flex: 0 0 calc(33.33% - var(--spacing-lg)); }
+  .col-3 { flex: 0 0 calc(25% - var(--spacing-lg)); }
+
+  .hide-desktop {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   ORIENTACIÓN DE DISPOSITIVO
+   ============================================================================ */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  body {
+    padding-top: 10px;
+  }
+
+  .section {
+    padding: var(--spacing-lg) 0;
+  }
+}
+
+@media (orientation: portrait) {
+  /* Ajustes para modo retrato */
+}
+
+/* ============================================================================
+   PANTALLAS GRANDES (> 1200px)
+   ============================================================================ */
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1200px;
+  }
+
+  .col-12 { flex: 0 0 100%; }
+  .col-6 { flex: 0 0 calc(50% - var(--spacing-lg)); }
+  .col-4 { flex: 0 0 calc(33.33% - var(--spacing-lg)); }
+  .col-3 { flex: 0 0 calc(25% - var(--spacing-lg)); }
+}
+
+/* ============================================================================
+   PANTALLAS MUY PEQUEÑAS (< 360px)
+   ============================================================================ */
+
+@media (max-width: 360px) {
+  :root {
+    --font-size-base: 0.9rem;
+    --spacing-md: 0.75rem;
+    --spacing-lg: 1rem;
+  }
+
+  h1 { font-size: 1.25rem; }
+  h2 { font-size: 1.1rem; }
+
+  .btn {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+
+  .modal {
+    width: 95%;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================================
+   TEMAS DE COLOR (Dark Mode y Light Mode)
+   ============================================================================ */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #1e1e1e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --border-color: #3e3e3e;
+    --light-color: #2d2d2d;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+  }
+
+  .card {
+    background-color: #2d2d2d;
+    border-color: var(--border-color);
+  }
+
+  input, textarea, select {
+    background-color: #3e3e3e;
+    border-color: var(--border-color);
+    color: var(--text-primary);
+  }
+
+  input::placeholder {
+    color: #808080;
+  }
+
+  .modal {
+    background-color: #2d2d2d;
+    color: var(--text-primary);
+  }
+
+  .modal-header,
+  .modal-footer {
+    background-color: #3e3e3e;
+    border-color: var(--border-color);
+  }
+
+  .alert {
+    filter: brightness(0.9);
+  }
+}
+
+/* ============================================================================
+   ACCESIBILIDAD
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================
+   IMPRESIÓN
+   ============================================================================ */
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .btn,
+  .modal-overlay,
+  .hide-print {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #000;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+
+  p {
+    page-break-inside: avoid;
+  }
+}
