@@ -70,6 +70,8 @@ window.ESM_CONFIG = {
 };
 ```
 
+Publica también los cambios de la PWA. Mientras la URL esté vacía, el acceso biométrico no estará habilitado y solo funcionará el PIN; no alcanza con instalar la PWA ni con tener huella configurada en el teléfono.
+
 El origen permitido del navegador se configura en `wrangler.jsonc`. Si el sitio usa `www` o un dominio distinto, actualiza `ALLOWED_ORIGIN` y `RP_ID`, vuelve a desplegar y confirma que ambos coincidan con el origen real de la PWA.
 
 ## 3. Flujo de uso
@@ -79,6 +81,8 @@ El origen permitido del navegador se configura en `wrangler.jsonc`. Si el sitio 
 3. En los siguientes accesos, ingresa su DNI y elige la opción de passkey.
 4. Para cada fichaje personal, la PWA solicita ubicación y luego una verificación WebAuthn nueva vinculada al tipo de marcación y a esa ubicación.
 5. El PIN continúa disponible como alternativa.
+
+Si no aparece el botón de acceso o se informa que el servicio no está habilitado, verifica la configuración y publicación anteriores. La passkey debe registrarse primero desde una sesión con PIN; el sistema del dispositivo puede solicitar biometría o su código de desbloqueo.
 
 Por seguridad, el alta de una passkey requiere una sesión PIN iniciada hace menos de cinco minutos. Para agregar otro dispositivo después, cierra sesión y vuelve a entrar con DNI y PIN.
 

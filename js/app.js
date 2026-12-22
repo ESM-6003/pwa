@@ -385,7 +385,12 @@ class ESMLoginModule {
               <button type="button" class="btn btn-secondary btn-lg btn-block mt-md" id="btn-passkey-login">
                 Ingresar con huella, rostro o clave del dispositivo
               </button>
-            ` : ''}
+              <p class="text-secondary mt-md">
+                Para usar esta opción, primero inicia sesión con PIN y configura una passkey.
+              </p>
+            ` : `
+              <p class="text-secondary mt-md" role="status">${esmPasskeys.unavailableReason()}</p>
+            `}
 
             <div id="login-errors" class="alert alert-danger" style="display: none;"></div>
             <div id="login-info" class="alert alert-info" style="display: none;"></div>

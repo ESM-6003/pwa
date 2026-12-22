@@ -8,10 +8,20 @@ class ESMPasskeys {
   }
 
   isSupported() {
-    return this.isConfigured() &&
-      window.isSecureContext &&
-      Boolean(window.PublicKeyCredential) &&
-      Boolean(navigator.credentials);
+    return !this.unavailableReason();
+  }
+
+  unavailableReason() {
+    if (!this.isConfigured()) {
+      return 'El acceso con huella o rostro aún no está habilitado por la institución. Usa tu PIN.';
+    }
+    if (!window.isSecureContext) {
+      return 'Para usar huella o rostro, abre la aplicación mediante HTTPS. También puedes usar tu PIN.';
+    }
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      return 'Este navegador no admite passkeys. Usa tu PIN o prueba con un navegador compatible.';
+    }
+    return '';
   }
 
   async register() {
@@ -162,11 +172,8 @@ class ESMPasskeys {
   }
 
   requireSupport() {
-    if (!this.isConfigured()) throw new Error('El servicio de passkeys todavía no está configurado.');
-    if (!window.isSecureContext) throw new Error('Passkeys requiere abrir la aplicación por HTTPS.');
-    if (!window.PublicKeyCredential || !navigator.credentials) {
-      throw new Error('Este navegador no es compatible con passkeys.');
-    }
+    const reason = this.unavailableReason();
+    if (reason) throw new Error(reason);
   }
 }
 

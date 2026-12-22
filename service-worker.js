@@ -3,7 +3,7 @@
  * Gestiona caché, sincronización y funcionamiento offline
  */
 
-const CACHE_VERSION = 'v1.1.0';
+const CACHE_VERSION = 'v1.1.1';
 const CACHE_NAME = `esm-pwa-${CACHE_VERSION}`;
 
 // Archivos a cachear al instalar
@@ -81,8 +81,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Solo interceptar requests HTTPS y del mismo origen
-  if (!url.protocol.startsWith('http')) {
+  // El verificador debe recibir y devolver sus respuestas sin interferencia.
+  if (!url.protocol.startsWith('http') ||
+      url.origin !== self.location.origin ||
+      url.pathname.includes('/passkeys/')) {
     return;
   }
 
