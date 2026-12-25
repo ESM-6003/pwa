@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "esm-salta-passkeys",
-      "database_id": "REEMPLAZAR_CON_ID_DE_D1",
+      "database_id": "283298a2-ea9b-4fbb-90ae-49c4a3016248",
       "migrations_dir": "migrations"
     }
   ],
