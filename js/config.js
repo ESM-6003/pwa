@@ -1,3 +1,3 @@
 window.ESM_CONFIG = {
-  passkeyApiUrl: ''
+  passkeyApiUrl: 'https://esm-salta-passkeys.infoweb-esm.workers.dev'
 };
