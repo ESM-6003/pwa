@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import worker from '../src/index.js';
 
 const env = {
-  ALLOWED_ORIGIN: 'https://escuelademusicasalta.com'
+  ALLOWED_ORIGIN: 'https://esm-6003.github.io'
 };
 
 test('health endpoint is available without exposing account data', async () => {
@@ -34,7 +34,7 @@ test('rejects API calls from an unapproved origin', async () => {
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
 });
 
-test('allows preflight only for the institutional origin', async () => {
+test('allows preflight for the configured application origin', async () => {
   const response = await worker.fetch(
     new Request('https://passkeys.example/passkeys/auth/options', {
       method: 'OPTIONS',

@@ -5,7 +5,7 @@ Este servicio verifica WebAuthn con `@simplewebauthn/server`. La PWA usa HTTPS; 
 ## Requisitos
 
 - Una cuenta Cloudflare mantenida en el plan gratuito, con Workers y D1 dentro de sus límites gratuitos.
-- La PWA publicada en `https://escuelademusicasalta.com/pwa/`. `RP_ID` y `ALLOWED_ORIGIN` deben coincidir exactamente con el dominio y origen reales.
+- La PWA publicada en `https://esm-6003.github.io/pwa/`. `RP_ID` debe ser `esm-6003.github.io` y `ALLOWED_ORIGIN` debe ser `https://esm-6003.github.io`, sin la ruta `/pwa/`.
 - Node.js 22 o superior y npm para instalar y desplegar Wrangler.
 - La implementación web de Apps Script accesible como aplicación web.
 
@@ -72,7 +72,7 @@ window.ESM_CONFIG = {
 
 Publica también los cambios de la PWA. Mientras la URL esté vacía, el acceso biométrico no estará habilitado y solo funcionará el PIN; no alcanza con instalar la PWA ni con tener huella configurada en el teléfono.
 
-El origen permitido del navegador se configura en `wrangler.jsonc`. Si el sitio usa `www` o un dominio distinto, actualiza `ALLOWED_ORIGIN` y `RP_ID`, vuelve a desplegar y confirma que ambos coincidan con el origen real de la PWA.
+El origen permitido del navegador se configura en `wrangler.jsonc`. Si la PWA se cambia a otro dominio, actualiza `ALLOWED_ORIGIN` y `RP_ID` y vuelve a desplegar. Las passkeys registradas para un dominio anterior no funcionarán en el nuevo y deben registrarse nuevamente.
 
 ## 3. Flujo de uso
 

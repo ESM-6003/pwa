@@ -15,9 +15,9 @@
     }
   ],
   "vars": {
-    "RP_ID": "escuelademusicasalta.com",
+    "RP_ID": "esm-6003.github.io",
     "RP_NAME": "Escuela Superior de Música de Salta",
-    "ALLOWED_ORIGIN": "https://escuelademusicasalta.com",
+    "ALLOWED_ORIGIN": "https://esm-6003.github.io",
     "GAS_WEB_APP_URL": "https://script.google.com/macros/s/AKfycbyle-C6Sevj5V1sZfKuYVo2R6iqFEI0GP2TwbLNxafNB2kIj23yNca6dCCyjGTuNmWe/exec"
   }
 }
