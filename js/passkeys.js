@@ -98,7 +98,10 @@ class ESMPasskeys {
     });
     const result = await response.json();
     if (!response.ok || !result.success) {
-      throw new Error(result.error || `Error del servicio de passkeys (${response.status}).`);
+      const error = new Error(result.error || `Error del servicio de passkeys (${response.status}).`);
+      error.code = result.code;
+      error.details = result.details;
+      throw error;
     }
     return result;
   }

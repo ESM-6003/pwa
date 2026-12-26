@@ -3,7 +3,7 @@
  * Gestiona caché, sincronización y funcionamiento offline
  */
 
-const CACHE_VERSION = 'v1.1.5';
+const CACHE_VERSION = 'v1.1.6';
 const CACHE_NAME = `esm-pwa-${CACHE_VERSION}`;
 
 // Archivos a cachear al instalar

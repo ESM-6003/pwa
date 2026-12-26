@@ -122,6 +122,54 @@ test('personal attendance requests location then passkey without confirmation di
   assert.doesNotMatch(source('../../../js/modules/fichaje-personal.js'), /\bconfirm\s*\(/);
 });
 
+test('out-of-range attendance shows server distances without asking for PIN', async () => {
+  const context = loadPasskeys(true);
+  const nodes = Object.fromEntries(
+    ['fichaje-form', 'fichaje-result', 'result-header', 'result-content']
+      .map(id => [id, { style: {}, textContent: '', innerHTML: '' }])
+  );
+  const rejection = {
+    success: false,
+    error: 'Ubicación fuera del rango permitido',
+    code: 'GEOLOCATION_OUT_OF_RANGE',
+    details: { distance: 257, maxDistance: 100 }
+  };
+  context.fetch = async () => ({ ok: false, status: 400, json: async () => rejection });
+  context.passkeys.authenticateAttendance =
+    () => context.passkeys.request('/passkeys/attendance/verify', {});
+  context.document = { getElementById: id => nodes[id] };
+  context.app = { showLoading() {} };
+  context.console = { error() {} };
+  vm.runInContext(
+    source('../../../js/modules/fichaje-personal.js') +
+      '\nglobalThis.PersonalAttendance = ESMFichajePersonalModule;',
+    context
+  );
+  const module = new context.PersonalAttendance();
+  let pinPrompts = 0;
+  module.showPinPrompt = async () => { pinPrompts++; };
+
+  await module.submitFichajeWithPasskey('ingreso', { latitude: 0, longitude: 0, accuracy: 10 });
+  assert.equal(pinPrompts, 0);
+  assert.match(nodes['result-content'].textContent, /máximo de 100 metros/);
+  assert.match(nodes['result-content'].textContent, /aproximadamente a 257 metros/);
+  assert.equal(nodes['fichaje-result'].style.display, 'block');
+
+  module.showErrorResult({ code: rejection.code });
+  assert.match(nodes['result-content'].textContent, /debes estar cerca/);
+
+  context.esmApi = { registrarFichaje: async () => rejection };
+  await module.submitFichaje('ingreso', '123', '123456', {
+    latitude: 0, longitude: 0, accuracy: 10
+  });
+  assert.match(nodes['result-content'].textContent, /máximo de 100 metros/);
+  assert.match(nodes['result-content'].textContent, /aproximadamente a 257 metros/);
+
+  context.passkeys.authenticateAttendance = async () => { throw new Error('Cancelada'); };
+  await module.submitFichajeWithPasskey('ingreso', { latitude: 0, longitude: 0, accuracy: 10 });
+  assert.equal(pinPrompts, 1);
+});
+
 test('home explains unavailable passkeys and preserves registration errors', async () => {
   const context = loadPasskeys();
   const status = { textContent: '' };

@@ -125,6 +125,10 @@ class ESMFichajePersonalModule {
       }
     } catch (error) {
       console.error('[Fichaje Personal] Error con passkey:', error);
+      if (error.code === 'GEOLOCATION_OUT_OF_RANGE') {
+        this.showErrorResult(error);
+        return;
+      }
       app.showLoading(false);
       await this.showPinPrompt(
         tipo,
@@ -239,6 +243,18 @@ class ESMFichajePersonalModule {
 
     form.style.display = 'none';
     resultDiv.style.display = 'block';
+
+    if (result.code === 'GEOLOCATION_OUT_OF_RANGE') {
+      const { distance, maxDistance } = result.details || {};
+      const validDistances = typeof distance === 'number' && Number.isFinite(distance) && distance >= 0 &&
+        typeof maxDistance === 'number' && Number.isFinite(maxDistance) && maxDistance >= 0;
+      resultHeader.className = 'bg-warning';
+      resultHeader.textContent = 'Ubicación fuera del rango';
+      resultContent.textContent = validDistances
+        ? `Para fichar, debes estar a un máximo de ${Math.round(maxDistance)} metros de la Escuela de Música. Tu dispositivo figura aproximadamente a ${Math.round(distance)} metros. Acércate y vuelve a intentarlo.`
+        : 'Para fichar, debes estar cerca de la Escuela de Música. Acércate y vuelve a intentarlo.';
+      return;
+    }
 
     resultHeader.className = 'bg-danger';
     resultHeader.innerHTML = '✗ Error en el fichaje';
