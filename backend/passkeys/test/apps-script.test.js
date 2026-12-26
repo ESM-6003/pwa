@@ -10,9 +10,10 @@ const code = readFileSync(new URL('../../Code.gs', import.meta.url), 'utf8');
 function loadBackend() {
   const sheets = {
     usuarios: [
-      ['ID', 'DNI'],
+      ['ID', 'DNI', 'Nombre', 'Apellido', 'Email', 'Rol', 'Estado', 'PIN Hash', 'PIN Salt', 'Debe cambiar PIN'],
       ['user-1', 11111111, 'Ana', 'Uno', '', 'docente', 'activo', '123456', ''],
-      ['user-2', 22222222, 'Beto', 'Dos', '', 'docente', 'activo', '654321', '']
+      ['user-2', 22222222, 'Beto', 'Dos', '', 'docente', 'activo', '654321', ''],
+      ['admin-1', 99999999, 'Ada', 'Admin', '', 'admin', 'activo', '999999', '']
     ],
     fichajes: [
       ['ID'],
@@ -21,7 +22,35 @@ function loadBackend() {
     ]
   };
   const properties = new Map();
+  properties.set('ESM_PIN_HMAC_SECRET', 'test-pin-secret');
   const bytes = value => Buffer.from(value);
+  const getSheet = name => {
+    if (!sheets[name]) sheets[name] = [];
+    const rows = sheets[name];
+    return {
+      getDataRange: () => ({ getValues: () => rows }),
+      getLastRow: () => rows.length,
+      appendRow: values => rows.push([...values]),
+      getRange: (startRow, startColumn, rowCount = 1, columnCount = 1) => ({
+        getValue: () => rows[startRow - 1]?.[startColumn - 1] ?? '',
+        setValue: value => {
+          while (rows.length < startRow) rows.push([]);
+          while (rows[startRow - 1].length < startColumn) rows[startRow - 1].push('');
+          rows[startRow - 1][startColumn - 1] = value;
+        },
+        setNumberFormat: () => {},
+        setValues: values => {
+          values.forEach((valueRow, rowIndex) => {
+            const targetRow = startRow - 1 + rowIndex;
+            while (rows.length <= targetRow) rows.push([]);
+            valueRow.forEach((value, columnIndex) => {
+              rows[targetRow][startColumn - 1 + columnIndex] = value;
+            });
+          });
+        }
+      })
+    };
+  };
   const context = vm.createContext({
     PropertiesService: {
       getScriptProperties: () => ({
@@ -32,9 +61,7 @@ function loadBackend() {
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     SpreadsheetApp: {
       openById: () => ({
-        getSheetByName: name => ({
-          getDataRange: () => ({ getValues: () => sheets[name] })
-        })
+        getSheetByName: getSheet
       })
     },
     Utilities: {
@@ -57,7 +84,7 @@ function loadBackend() {
     parameter: { path },
     postData: { contents: JSON.stringify(body) }
   });
-  return { context, post };
+  return { context, post, sheets };
 }
 
 test('history returns only the records of the signed-in user', () => {
@@ -90,4 +117,108 @@ test('history rejects missing, forged, altered and expired tokens', () => {
     assert.equal(result.code, 'SESSION_EXPIRED');
     assert.equal(result.data, undefined);
   }
+});
+
+test('admin-created accounts must replace the initial PIN before using the app', () => {
+  const { context, post, sheets } = loadBackend();
+  const adminLogin = post('auth/validate', { dni: '99999999', pin: '999999' });
+  const created = post('users/create', {
+    sessionToken: adminLogin.sessionToken,
+    dni: '33333333',
+    nombre: 'Carla',
+    apellido: 'Tres',
+    email: '',
+    rol: 'docente',
+    initialPin: '123456'
+  });
+
+  assert.equal(created.success, true);
+  const storedUser = context.findUser('33333333');
+  assert.equal(storedUser.pinChangeRequired, true);
+  assert.notEqual(storedUser.pin, '123456');
+  assert.ok(storedUser.pinSalt);
+  assert.ok(storedUser.sessionVersion);
+
+  const initialLogin = post('auth/validate', { dni: '33333333', pin: '123456' });
+  assert.equal(initialLogin.user.pinChangeRequired, true);
+  assert.equal(post('historial', { sessionToken: initialLogin.sessionToken }).code, 'SESSION_EXPIRED');
+  assert.equal(post('fichaje/registrar', {
+    dni: '33333333',
+    pin: '123456',
+    tipo: 'ingreso',
+    origen: 'terminal'
+  }).code, 'PIN_CHANGE_REQUIRED');
+  assert.equal(context.lookupUserForPasskey_({ dni: '33333333' }).success, false);
+
+  const unchanged = post('users/change-pin', {
+    sessionToken: initialLogin.sessionToken,
+    newPin: '123456'
+  });
+  assert.equal(unchanged.code, 'PIN_UNCHANGED');
+
+  const changed = post('users/change-pin', {
+    sessionToken: initialLogin.sessionToken,
+    newPin: '456789'
+  });
+  assert.equal(changed.success, true);
+  assert.equal(context.findUser('33333333').pinChangeRequired, false);
+  assert.equal(post('historial', { sessionToken: initialLogin.sessionToken }).code, 'SESSION_EXPIRED');
+  assert.equal(context.lookupUserForPasskey_({
+    dni: '33333333',
+    userId: storedUser.id,
+    sessionVersion: storedUser.sessionVersion,
+    requireSessionVersion: true
+  }).success, false);
+
+  const nextLogin = post('auth/validate', { dni: '33333333', pin: '456789' });
+  assert.equal(nextLogin.success, true);
+  assert.equal(nextLogin.user.pinChangeRequired, false);
+  assert.equal(post('auth/validate', { dni: '33333333', pin: '123456' }).success, false);
+  assert.equal(sheets.usuarios.length, 5);
+});
+
+test('user creation is admin-only and rejects duplicate DNI values', () => {
+  const { post, sheets } = loadBackend();
+  const teacherLogin = post('auth/validate', { dni: '11111111', pin: '123456' });
+  const adminLogin = post('auth/validate', { dni: '99999999', pin: '999999' });
+  const details = {
+    dni: '44444444',
+    nombre: 'Diego',
+    apellido: 'Cuatro',
+    rol: 'docente',
+    initialPin: '234567'
+  };
+
+  const forbidden = post('users/create', { ...details, sessionToken: teacherLogin.sessionToken });
+  assert.equal(forbidden.code, 'FORBIDDEN');
+
+  const duplicate = post('users/create', {
+    ...details,
+    dni: '11111111',
+    sessionToken: adminLogin.sessionToken
+  });
+  assert.equal(duplicate.code, 'DUPLICATE_DNI');
+  assert.equal(sheets.usuarios.length, 4);
+});
+
+test('changing an established PIN requires the current PIN', () => {
+  const { post, context } = loadBackend();
+  const login = post('auth/validate', { dni: '22222222', pin: '654321' });
+
+  const rejected = post('users/change-pin', {
+    sessionToken: login.sessionToken,
+    currentPin: '000000',
+    newPin: '123987'
+  });
+  assert.equal(rejected.code, 'INVALID_CURRENT_PIN');
+
+  const changed = post('users/change-pin', {
+    sessionToken: login.sessionToken,
+    currentPin: '654321',
+    newPin: '123987'
+  });
+  assert.equal(changed.success, true);
+  assert.equal(context.findUser('22222222').pinChangeRequired, false);
+  assert.equal(post('historial', { sessionToken: login.sessionToken }).code, 'SESSION_EXPIRED');
+  assert.ok(changed.sessionToken);
 });

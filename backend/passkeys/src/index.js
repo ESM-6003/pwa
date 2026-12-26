@@ -76,10 +76,7 @@ async function registrationOptions(request, env) {
   if (!isFreshPinSession(claims)) {
     return { success: false, error: 'Para registrar una passkey, vuelve a iniciar sesión con PIN.' };
   }
-  const userResult = await gasInternal(env, 'internal/passkey/user-lookup', {
-    dni: claims.dni,
-    userId: claims.sub
-  });
+  const userResult = await lookupSessionUser(env, claims);
   if (!userResult.success) {
     return { success: false, error: 'La cuenta no está habilitada para passkeys' };
   }
@@ -118,10 +115,7 @@ async function verifyRegistration(body, request, env) {
   if (!isFreshPinSession(claims)) {
     return { success: false, error: 'La autorización para registrar la passkey venció. Inicia sesión con PIN.' };
   }
-  const userResult = await gasInternal(env, 'internal/passkey/user-lookup', {
-    dni: claims.dni,
-    userId: claims.sub
-  });
+  const userResult = await lookupSessionUser(env, claims);
   if (!userResult.success) {
     return { success: false, error: 'La cuenta ya no está habilitada' };
   }
@@ -240,17 +234,22 @@ async function verifyAuthentication(body, env) {
   await updateCredentialCounter(env.DB, stored.credential_id, verification.authenticationInfo.newCounter);
   return {
     success: true,
-    user: lookup.user,
+    user: {
+      id: lookup.user.id,
+      dni: lookup.user.dni,
+      nombre: lookup.user.nombre,
+      apellido: lookup.user.apellido,
+      email: lookup.user.email,
+      rol: lookup.user.rol,
+      pinChangeRequired: lookup.user.pinChangeRequired
+    },
     sessionToken: await createSessionToken(lookup.user, env.ESM_PASSKEY_HMAC_SECRET)
   };
 }
 
 async function credentialStatus(request, env) {
   const claims = await requireSession(request, env);
-  const lookup = await gasInternal(env, 'internal/passkey/user-lookup', {
-    dni: claims.dni,
-    userId: claims.sub
-  });
+  const lookup = await lookupSessionUser(env, claims);
   if (!lookup.success) {
     return { success: false, error: 'La cuenta no está habilitada' };
   }
@@ -263,10 +262,7 @@ async function credentialStatus(request, env) {
 async function attendanceOptions(body, request, env) {
   const claims = await requireSession(request, env);
   const payload = validateAttendancePayload(body);
-  const lookup = await gasInternal(env, 'internal/passkey/user-lookup', {
-    dni: claims.dni,
-    userId: claims.sub
-  });
+  const lookup = await lookupSessionUser(env, claims);
   if (!lookup.success) {
     return { success: false, error: 'La cuenta no está habilitada' };
   }
@@ -297,10 +293,7 @@ async function verifyAttendance(body, request, env) {
   if (!credential || !credential.id) {
     return { success: false, error: 'Respuesta de passkey incompleta' };
   }
-  const lookup = await gasInternal(env, 'internal/passkey/user-lookup', {
-    dni: claims.dni,
-    userId: claims.sub
-  });
+  const lookup = await lookupSessionUser(env, claims);
   if (!lookup.success) {
     return { success: false, error: 'La cuenta no está habilitada' };
   }
@@ -336,7 +329,17 @@ async function verifyAttendance(body, request, env) {
   return gasInternal(env, 'internal/passkey/attendance', {
     userId: claims.sub,
     dni: lookup.user.dni,
+    sessionVersion: String(claims.sessionVersion || ''),
     ...attendance
+  });
+}
+
+function lookupSessionUser(env, claims) {
+  return gasInternal(env, 'internal/passkey/user-lookup', {
+    dni: claims.dni,
+    userId: claims.sub,
+    sessionVersion: String(claims.sessionVersion || ''),
+    requireSessionVersion: true
   });
 }
 
@@ -486,7 +489,8 @@ async function createSessionToken(user, secret) {
     dni: String(user.dni),
     iat: issuedAt,
     exp: issuedAt + SESSION_TTL_SECONDS,
-    method: 'passkey'
+    method: 'passkey',
+    sessionVersion: String(user.sessionVersion || '')
   };
   const encoded = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
   return `${encoded}.${await hmacBase64Url(encoded, secret)}`;

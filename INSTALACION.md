@@ -116,8 +116,8 @@ Se agregará un usuario de prueba:
 La hoja contiene las siguientes pestañas:
 
 #### 1. **usuarios**
-- ID, DNI, Nombre, Apellido, Email, Rol, Estado, PIN Hash
-- Agregar usuarios manualmente o mediante un formulario
+- ID, DNI, Nombre, Apellido, Email, Rol, Estado, PIN Hash, PIN Salt, Debe cambiar PIN, Versión de sesión
+- Los usuarios nuevos se crean desde la PWA con una cuenta administradora
 
 #### 2. **fichajes**
 - Registro histórico de todos los fichajes
@@ -135,16 +135,14 @@ La hoja contiene las siguientes pestañas:
 
 ### Agregar usuarios
 
-1. Abre la hoja **"usuarios"**
-2. Agrega una fila con:
-   - ID: Genera un UUID
-   - DNI: 8 dígitos
-   - Nombre: Nombre del usuario
-   - Apellido: Apellido del usuario
-   - Email: Email institucional
-   - Rol: `administrador`, `docente`, `personal_administrativo`
-   - Estado: `activo` o `inactivo`
-   - PIN Hash: 6 dígitos (será hasheado en versión segura)
+1. Inicia sesión con una cuenta cuyo rol sea `administrador`.
+2. Abre **Gestión de Usuarios** desde el menú.
+3. Completa DNI, nombre, apellido, rol y PIN inicial de seis dígitos.
+4. Comparte el PIN inicial por un canal seguro. El sistema lo guarda como hash y exige cambiarlo en el primer acceso.
+5. Después de cambiarlo, el usuario puede registrar una passkey desde **Configurar este dispositivo**. En ese dispositivo podrá iniciar sesión con DNI y autenticación del teléfono, sin escribir el PIN.
+
+Para cambiar el PIN más adelante, el usuario inicia sesión y elige **Cambiar PIN**. Se solicita el PIN actual y el nuevo PIN de seis dígitos.
+Al guardarlo se invalidan las demás sesiones; en otros dispositivos hay que volver a iniciar sesión.
 
 ---
 
@@ -229,18 +227,11 @@ https://escuelademusicasalta.com/pwa/
 
 ### 1. Crear cuenta de administrador
 
-1. Accede a la PWA
-2. Usa credenciales de prueba (DNI: 12345678, PIN: 123456)
-3. Cambiar PIN desde panel administrativo
+La primera cuenta administradora debe existir en la hoja `usuarios` o crearse durante la inicialización institucional. Usa el rol `administrador` (las cuentas antiguas con rol `admin` también se reconocen). No publiques credenciales de prueba en producción.
 
 ### 2. Agregar usuarios
 
-#### Opción A: Manualmente en Google Sheets
-1. Abre la hoja **"usuarios"**
-2. Agrega una nueva fila con los datos del usuario
-
-#### Opción B: Mediante formulario (futuro)
-Implementar un formulario de administración en la PWA
+Desde una sesión de administrador, abre **Gestión de Usuarios** en la PWA y completa el formulario de alta. El usuario cambia el PIN inicial obligatoriamente antes de acceder al resto de la aplicación.
 
 ### 3. Configurar terminales
 

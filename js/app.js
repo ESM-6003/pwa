@@ -56,7 +56,9 @@ class ESMApp {
       home: ESMHomeModule,
       'fichaje-personal': ESMFichajePersonalModule,
       'fichaje-terminal': ESMFichajeTerminalModule,
-      historial: ESMHistorialModule
+      historial: ESMHistorialModule,
+      usuarios: ESMUsuariosModule,
+      'cambiar-pin': ESMChangePinModule
     };
 
     console.log('[App] Módulos registrados:', Object.keys(this.modules));
@@ -74,7 +76,13 @@ class ESMApp {
    */
   showHomeModule() {
     if (esmAuth.isAuthenticated()) {
-      this.showModule('home', ESMHomeModule);
+      const user = esmAuth.getUser();
+      const moduleName = user.pinChangeRequired ? 'cambiar-pin' : 'home';
+      const moduleClass = this.modules[moduleName];
+      if (window.location.hash !== `#/${moduleName}`) {
+        window.location.hash = `#/${moduleName}`;
+      }
+      this.showModule(moduleName, moduleClass);
     } else {
       this.showLoginModule();
     }
@@ -232,10 +240,16 @@ class ESMApp {
    * Obtener items de menú según rol
    */
   getMenuItems(role) {
+    const user = esmAuth.getUser();
+    if (user && user.pinChangeRequired) {
+      return [{ id: 'cambiar-pin', label: '🔐 Cambiar PIN' }];
+    }
+
     const baseItems = [
       { id: 'home', label: '🏠 Inicio' },
       { id: 'fichaje-personal', label: '📱 Fichaje Personal' },
-      { id: 'historial', label: '📋 Historial' }
+      { id: 'historial', label: '📋 Historial' },
+      { id: 'cambiar-pin', label: '🔐 Cambiar PIN' }
     ];
 
     const adminItems = [
@@ -270,6 +284,19 @@ class ESMApp {
 
     if (!esmAuth.isAuthenticated() && moduleName !== 'login') {
       this.showLoginModule();
+      return;
+    }
+
+    const user = esmAuth.getUser();
+    if (user && user.pinChangeRequired && moduleName !== 'cambiar-pin') {
+      this.showHomeModule();
+      return;
+    }
+
+    if (moduleName === 'usuarios' && (!user || user.rol !== 'administrador')) {
+      window.location.hash = '#/home';
+      this.showHomeModule();
+      esmUtils.showToast('Solo un administrador puede dar de alta usuarios.', 'error');
       return;
     }
 

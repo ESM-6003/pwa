@@ -100,6 +100,18 @@ class ESMApi {
     return this.request('POST', 'historial', { sessionToken, days });
   }
 
+  async createUser(sessionToken, userData) {
+    return this.request('POST', 'users/create', { sessionToken, ...userData });
+  }
+
+  async changePin(sessionToken, currentPin, newPin) {
+    return this.request('POST', 'users/change-pin', {
+      sessionToken,
+      currentPin,
+      newPin
+    });
+  }
+
   /**
    * Configurar URL del backend
    */

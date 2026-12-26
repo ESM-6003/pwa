@@ -52,6 +52,44 @@ test('shows why passkeys are unavailable on login and retains PIN login', () => 
   assert.match(container.innerHTML, /id="btn-login"/);
 });
 
+test('first PIN change does not ask for the temporary PIN again', () => {
+  const context = loadPasskeys();
+  context.esmAuth = { getUser: () => ({ pinChangeRequired: true }) };
+  vm.runInContext(
+    source('../../../js/modules/cambiar-pin.js') + '\nglobalThis.ChangePin = ESMChangePinModule;',
+    context
+  );
+
+  const module = new context.ChangePin();
+  const container = {};
+  module.render(container);
+  assert.match(container.innerHTML, /Cambia el PIN inicial/);
+  assert.doesNotMatch(container.innerHTML, /id="current-pin"/);
+  assert.match(container.innerHTML, /id="confirm-new-pin"/);
+
+  context.esmAuth.getUser = () => ({ pinChangeRequired: false });
+  module.render(container);
+  assert.match(container.innerHTML, /id="current-pin"/);
+});
+
+test('users with a temporary PIN cannot navigate to other modules', () => {
+  const context = loadPasskeys();
+  context.window.location = { hash: '#/historial' };
+  context.esmAuth = {
+    isAuthenticated: () => true,
+    getUser: () => ({ pinChangeRequired: true })
+  };
+  context.document = { addEventListener() {} };
+  context.window.addEventListener = () => {};
+  vm.runInContext(source('../../../js/app.js') + '\nglobalThis.App = ESMApp;', context);
+
+  const app = new context.App();
+  let redirected = false;
+  app.showHomeModule = () => { redirected = true; };
+  app.handleNavigation();
+  assert.equal(redirected, true);
+});
+
 test('home explains unavailable passkeys and preserves registration errors', async () => {
   const context = loadPasskeys();
   const status = { textContent: '' };
@@ -89,7 +127,10 @@ test('service worker does not intercept verifier requests', () => {
       addEventListener: (name, handler) => { handlers[name] = handler; }
     }
   });
-  vm.runInContext(source('../../../service-worker.js'), context);
+  const serviceWorker = source('../../../service-worker.js');
+  assert.match(serviceWorker, /js\/modules\/usuarios\.js/);
+  assert.match(serviceWorker, /js\/modules\/cambiar-pin\.js/);
+  vm.runInContext(serviceWorker, context);
   for (const url of [
     'https://passkeys.example/passkeys/auth/options',
     'https://escuelademusicasalta.com/passkeys/register/options'

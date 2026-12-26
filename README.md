@@ -21,7 +21,10 @@ Aplicación web progresiva para gestión administrativa y académica de la insti
 
 1. **Autenticación**
    - Login con DNI y PIN
+   - PIN inicial con cambio obligatorio y cambio posterior desde la cuenta
+   - El cambio de PIN invalida las sesiones anteriores
    - Login y confirmación de fichajes con passkey, cuando el verificador esté desplegado
+   - Alta de usuarios disponible solo para administradores
    - La PWA no recibe ni almacena huellas ni rostro
    - Control de sesión
    - Bloqueo por intentos fallidos
@@ -43,7 +46,6 @@ Aplicación web progresiva para gestión administrativa y académica de la insti
 
 #### 🔄 Próximas versiones
 
-- Gestión de usuarios y roles
 - Panel administrativo completo
 - Asistencia de estudiantes
 - Consulta de horarios y materias
@@ -120,7 +122,10 @@ Hoja: usuarios
 ├── Email
 ├── Rol (administrador, docente, etc.)
 ├── Estado (activo/inactivo)
-└── PIN Hash
+├── PIN Hash
+├── PIN Salt
+├── Debe cambiar PIN
+└── Versión de sesión
 
 Hoja: fichajes
 ├── ID Fichaje UUID
@@ -267,6 +272,12 @@ Response:
 
 El DNI se toma del token firmado por el servidor: cada usuario solo ve su propio historial.
 
+### Usuarios
+
+`POST ?path=users/create` crea usuarios únicamente con una sesión válida de administrador. El PIN inicial se convierte en hash con salt y el primer acceso obliga a reemplazarlo.
+
+`POST ?path=users/change-pin` permite establecer el primer PIN o cambiarlo. En el primer acceso no solicita el PIN anterior; para cambios posteriores sí lo requiere.
+
 ---
 
 ## 📱 Instalación PWA
@@ -309,6 +320,7 @@ Local: http://localhost:8000/pwa/ (si usas servidor local)
 
 ### v1.0.0 (Actual)
 - ✅ Autenticación básica
+- ✅ Alta de usuarios y cambio de PIN
 - ✅ Fichaje personal y terminal
 - ✅ Historial de fichajes
 - ✅ PWA con Service Worker
@@ -316,7 +328,6 @@ Local: http://localhost:8000/pwa/ (si usas servidor local)
 
 ### v1.1.0 (Próximo)
 - 🔄 Panel de administración
-- 🔄 Gestión de usuarios
 - 🔄 Reporte avanzado
 
 ### v2.0.0 (Futuro)

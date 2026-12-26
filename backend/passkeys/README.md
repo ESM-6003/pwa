@@ -76,11 +76,14 @@ El origen permitido del navegador se configura en `wrangler.jsonc`. Si la PWA se
 
 ## 3. Flujo de uso
 
-1. El docente inicia sesión una vez con DNI y PIN.
-2. Desde el inicio, elige **Configurar este dispositivo** y confirma el diálogo del sistema. El teléfono puede pedir huella, Face ID o el código de desbloqueo configurado en el dispositivo.
-3. En los siguientes accesos, ingresa su DNI y elige la opción de passkey.
-4. Para cada fichaje personal, la PWA solicita ubicación y luego una verificación WebAuthn nueva vinculada al tipo de marcación y a esa ubicación.
-5. El PIN continúa disponible como alternativa.
+1. El usuario inicia sesión con el DNI y el PIN inicial que le compartió un administrador.
+2. En el primer acceso, cambia obligatoriamente ese PIN.
+3. Desde el inicio, elige **Configurar este dispositivo** y confirma el diálogo del sistema. El teléfono puede pedir huella, Face ID o el código de desbloqueo configurado en el dispositivo.
+4. En los siguientes accesos desde ese dispositivo, ingresa su DNI y elige la opción de passkey.
+5. Para cada fichaje personal, la PWA solicita ubicación y luego una verificación WebAuthn nueva vinculada al tipo de marcación y a esa ubicación.
+6. El PIN continúa disponible como alternativa.
+
+Cambiar el PIN invalida las sesiones anteriores, pero no elimina las passkeys registradas en los dispositivos.
 
 Si no aparece el botón de acceso o se informa que el servicio no está habilitado, verifica la configuración y publicación anteriores. La passkey debe registrarse primero desde una sesión con PIN; el sistema del dispositivo puede solicitar biometría o su código de desbloqueo.
 

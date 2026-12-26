@@ -85,6 +85,21 @@ class ESMAuth {
     }
   }
 
+  async changePin(currentPin, newPin) {
+    const response = await esmApi.changePin(
+      this.getSessionToken(),
+      currentPin,
+      newPin
+    );
+    if (response.success && this.currentUser) {
+      this.setSessionToken(response.sessionToken);
+      this.setPasskeySessionToken(response.passkeySessionToken, 'pin');
+      this.currentUser = { ...this.currentUser, pinChangeRequired: false };
+      localStorage.setItem('esm_user', JSON.stringify(this.currentUser));
+    }
+    return response;
+  }
+
   /**
    * Logout del usuario
    */

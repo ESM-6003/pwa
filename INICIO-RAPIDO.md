@@ -141,18 +141,11 @@ Publica `pwa/` bajo HTTPS y abre la URL institucional en el teléfono. En Androi
 
 ## 🔐 Crear Usuarios
 
-En tu **Google Sheet** (Paso 1️⃣):
-
-1. Ve a la pestaña **"usuarios"**
-2. Agrega filas con este formato:
-
-   | DNI | PIN | Nombre | Apellido | Rol | Estado |
-   |-----|-----|--------|----------|-----|--------|
-   | 12345678 | 123456 | Juan | Pérez | docente | activo |
-   | 87654321 | 654321 | María | López | docente | activo |
-   | 11111111 | 111111 | Admin | Sistema | admin | activo |
-
-Listo! Ahora esos usuarios pueden entrar.
+1. Inicia sesión con una cuenta administradora.
+2. Abre **Gestión de Usuarios** desde el menú.
+3. Completa los datos y asigna un PIN inicial numérico de seis dígitos.
+4. Comparte ese PIN de forma segura. Al entrar por primera vez, el usuario debe cambiarlo.
+5. Ya dentro, puede configurar una passkey en **Configurar este dispositivo**. En ese dispositivo, para próximos accesos bastará con el DNI y la autenticación del teléfono; el PIN sigue como alternativa.
 
 ---
 
