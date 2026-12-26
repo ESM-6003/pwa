@@ -227,7 +227,7 @@ https://escuelademusicasalta.com/pwa/
 
 ### 1. Crear cuenta de administrador
 
-La primera cuenta administradora debe existir en la hoja `usuarios` o crearse durante la inicialización institucional. Usa el rol `administrador` (las cuentas antiguas con rol `admin` también se reconocen). No publiques credenciales de prueba en producción.
+Si todavía no existe una cuenta administradora, sigue la guía [Crear la primera cuenta administradora](./ALTA-ADMINISTRADOR-INICIAL.md). Usa el rol `administrador` (las cuentas antiguas con rol `admin` también se reconocen). No publiques credenciales de prueba en producción.
 
 ### 2. Agregar usuarios
 

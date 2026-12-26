@@ -18,12 +18,6 @@ class ESMFichajePersonalModule {
             <p class="text-secondary">Registra tu ingreso y salida desde tu dispositivo</p>
           </div>
 
-          <div id="location-status" class="card mb-lg" style="display: none;">
-            <div class="card-body">
-              <div id="location-content"></div>
-            </div>
-          </div>
-
           <div id="fichaje-form" class="fichaje-form card">
             <div class="card-body">
               <div class="fichaje-actions">
@@ -41,7 +35,7 @@ class ESMFichajePersonalModule {
                   <ul style="margin-left: 20px; margin-top: 8px;">
                     <li>Asegúrate de estar dentro del radio de la institución</li>
                     <li>La ubicación será validada automáticamente</li>
-                    <li>Confirma la operación con passkey o PIN</li>
+                    <li>La ubicación se comprueba automáticamente y la passkey confirma el fichaje</li>
                   </ul>
                 </div>
               </div>
@@ -82,33 +76,6 @@ class ESMFichajePersonalModule {
       this.reset();
     });
 
-    // Verificar estado de localización
-    this.checkLocationPermission();
-  }
-
-  async checkLocationPermission() {
-    const permission = await esmGeolocation.getPermissionStatus();
-    const statusDiv = document.getElementById('location-status');
-    const statusContent = document.getElementById('location-content');
-
-    if (permission === 'denied') {
-      statusDiv.className = 'card mb-lg alert alert-danger';
-      statusContent.innerHTML = `
-        <strong>⚠️ Geolocalización deshabilitada</strong>
-        <p>Necesitas habilitar la geolocalización para usar fichaje personal.</p>
-        <p><small>Ve a Configuración → Privacidad → Ubicación y habilita el acceso.</small></p>
-      `;
-      statusDiv.style.display = 'block';
-    } else if (permission === 'prompt') {
-      statusDiv.className = 'card mb-lg alert alert-warning';
-      statusContent.innerHTML = `
-        <strong>ℹ️ Permiso de ubicación</strong>
-        <p>Se solicitará acceso a tu ubicación cuando registres un fichaje.</p>
-      `;
-      statusDiv.style.display = 'block';
-    } else {
-      statusDiv.style.display = 'none';
-    }
   }
 
   async startFichaje(tipo) {
@@ -129,54 +96,14 @@ class ESMFichajePersonalModule {
       }
 
       this.locationData = locationResult;
-
-      // Mostrar confirmación de PIN
-      await this.showPinConfirmation(tipo, locationResult);
+      await this.submitFichajeWithPasskey(tipo, locationResult);
     } catch (error) {
       console.error('[Fichaje Personal] Error:', error);
-      esmUtils.showToast('Error al obtener ubicación', 'error');
+      this.showErrorResult({ error: error.message || 'No se pudo obtener la ubicación.' });
     } finally {
       this.isLoading = false;
       app.showLoading(false);
     }
-  }
-
-  async showPinConfirmation(tipo, locationData) {
-    const user = esmAuth.getUser();
-    const confirmed = confirm(
-      `📍 Ubicación: ${locationData.accuracy}m de precisión\n\n` +
-      `¿Registrar ${tipo} para ${user.nombre}?`
-    );
-
-    if (!confirmed) {
-      esmUtils.showToast('Operación cancelada', 'warning');
-      return;
-    }
-
-    let hasPasskey = false;
-    try {
-      hasPasskey = await esmPasskeys.hasCredential();
-    } catch (error) {
-      const usePin = confirm(
-        `No se pudo comprobar el acceso con passkey (${error.message}). ` +
-        '¿Quieres continuar con tu PIN?'
-      );
-      if (usePin) await this.showPinPrompt(tipo, locationData);
-      return;
-    }
-
-    if (hasPasskey) {
-      const usePasskey = confirm(
-        'Confirma el fichaje con la autenticación de tu teléfono. ' +
-        'Pulsa Cancelar para usar tu PIN en su lugar.'
-      );
-      if (usePasskey) {
-        await this.submitFichajeWithPasskey(tipo, locationData);
-        return;
-      }
-    }
-
-    await this.showPinPrompt(tipo, locationData);
   }
 
   async submitFichajeWithPasskey(tipo, locationData) {
@@ -199,24 +126,21 @@ class ESMFichajePersonalModule {
     } catch (error) {
       console.error('[Fichaje Personal] Error con passkey:', error);
       app.showLoading(false);
-      const usePin = confirm(
-        `No se pudo completar la autenticación con passkey (${error.message}). ` +
-        '¿Quieres continuar con tu PIN?'
+      await this.showPinPrompt(
+        tipo,
+        locationData,
+        `No se pudo completar la passkey (${error.message}). Confirma con tu PIN.`
       );
-      if (usePin) {
-        await this.showPinPrompt(tipo, locationData);
-      } else {
-        this.showErrorResult({ error: 'Fichaje cancelado; no se registró ninguna marcación.' });
-      }
     } finally {
       this.isLoading = false;
       app.showLoading(false);
     }
   }
 
-  async showPinPrompt(tipo, locationData) {
+  async showPinPrompt(tipo, locationData, message = '') {
     const user = esmAuth.getUser();
-    const pinPrompt = prompt(`Ingresa tu PIN (6 dígitos) para confirmar el ${tipo}:`);
+    const prefix = message ? `${message}\n\n` : '';
+    const pinPrompt = prompt(`${prefix}Ingresa tu PIN (6 dígitos) para confirmar el ${tipo}:`);
 
     if (pinPrompt === null) {
       esmUtils.showToast('Operación cancelada', 'warning');
@@ -305,7 +229,6 @@ class ESMFichajePersonalModule {
       </div>
     `;
 
-    esmUtils.showToast('¡Fichaje registrado exitosamente!', 'success');
   }
 
   showErrorResult(result) {
@@ -333,7 +256,6 @@ class ESMFichajePersonalModule {
       ` : ''}
     `;
 
-    esmUtils.showToast(result.error, 'error');
   }
 
   showOfflineResult(tipo) {
@@ -355,7 +277,6 @@ class ESMFichajePersonalModule {
       </div>
     `;
 
-    esmUtils.showToast('Guardado localmente. Se sincronizará cuando haya conexión.', 'warning');
   }
 
   reset() {

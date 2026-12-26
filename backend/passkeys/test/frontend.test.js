@@ -90,6 +90,38 @@ test('users with a temporary PIN cannot navigate to other modules', () => {
   assert.equal(redirected, true);
 });
 
+test('personal attendance requests location then passkey without confirmation dialogs', async () => {
+  const context = loadPasskeys();
+  const calls = [];
+  context.app = { showLoading: () => {} };
+  context.esmGeolocation = {
+    requestLocation: async () => ({
+      success: true,
+      latitude: -24.783,
+      longitude: -65.41,
+      accuracy: 12
+    })
+  };
+  context.esmUtils = { showToast() {} };
+  context.confirm = () => { throw new Error('Unexpected confirmation dialog'); };
+  vm.runInContext(
+    source('../../../js/modules/fichaje-personal.js') +
+      '\nglobalThis.PersonalAttendance = ESMFichajePersonalModule;',
+    context
+  );
+
+  const module = new context.PersonalAttendance();
+  module.submitFichajeWithPasskey = async (type, location) => {
+    calls.push({ type, location });
+  };
+  await module.startFichaje('ingreso');
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].type, 'ingreso');
+  assert.equal(calls[0].location.latitude, -24.783);
+  assert.doesNotMatch(source('../../../js/modules/fichaje-personal.js'), /\bconfirm\s*\(/);
+});
+
 test('home explains unavailable passkeys and preserves registration errors', async () => {
   const context = loadPasskeys();
   const status = { textContent: '' };
