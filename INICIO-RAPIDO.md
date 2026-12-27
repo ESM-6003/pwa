@@ -145,7 +145,7 @@ Publica `pwa/` bajo HTTPS y abre la URL institucional en el teléfono. En Androi
 2. Abre **Gestión de Usuarios** desde el menú.
 3. Completa los datos y asigna un PIN inicial numérico de seis dígitos.
 4. Comparte ese PIN de forma segura. Al entrar por primera vez, el usuario debe cambiarlo.
-5. Ya dentro, puede configurar una passkey en **Configurar este dispositivo**. En ese dispositivo, para próximos accesos bastará con el DNI y la autenticación del teléfono; el PIN sigue como alternativa.
+5. Ya dentro, puede configurar una passkey desde el menú **Habilitar datos biométricos** → **Configurar este dispositivo**. En ese dispositivo, para próximos accesos bastará con el DNI y la autenticación del teléfono; el PIN sigue como alternativa.
 
 ---
 

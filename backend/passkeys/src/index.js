@@ -262,15 +262,17 @@ async function credentialStatus(request, env) {
 async function attendanceOptions(body, request, env) {
   const claims = await requireSession(request, env);
   const payload = validateAttendancePayload(body);
-  const lookup = await lookupSessionUser(env, claims);
+  const [lookup, rows] = await Promise.all([
+    lookupSessionUser(env, claims),
+    env.DB.prepare(
+      `SELECT credential_id, transports
+       FROM passkey_credentials WHERE user_id = ?`
+    ).bind(claims.sub).all()
+  ]);
   if (!lookup.success) {
     return { success: false, error: 'La cuenta no está habilitada' };
   }
 
-  const rows = await env.DB.prepare(
-    `SELECT credential_id, transports
-     FROM passkey_credentials WHERE user_id = ?`
-  ).bind(claims.sub).all();
   if (!rows.results.length) {
     return { success: false, error: 'No hay una passkey registrada para esta cuenta' };
   }
@@ -293,11 +295,13 @@ async function verifyAttendance(body, request, env) {
   if (!credential || !credential.id) {
     return { success: false, error: 'Respuesta de passkey incompleta' };
   }
-  const lookup = await lookupSessionUser(env, claims);
+  const [lookup, stored] = await Promise.all([
+    lookupSessionUser(env, claims),
+    getCredential(env.DB, claims.sub, credential.id)
+  ]);
   if (!lookup.success) {
     return { success: false, error: 'La cuenta no está habilitada' };
   }
-  const stored = await getCredential(env.DB, claims.sub, credential.id);
   if (!stored) {
     return { success: false, error: 'La passkey no pertenece a esta cuenta' };
   }

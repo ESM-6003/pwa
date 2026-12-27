@@ -60,8 +60,8 @@ class ESMFichajeTerminalModule {
           <div id="terminal-info" class="terminal-info">
             <p class="text-secondary text-center">
               <small>
-                Esta terminal ha sido autorizada para acceso seguro.<br>
-                Los datos se limpiarán automáticamente después de cada operación.
+                Para fichar, esta computadora debe estar autorizada.<br>
+                El DNI y el PIN se limpian después de una marcación exitosa.
               </small>
             </p>
           </div>

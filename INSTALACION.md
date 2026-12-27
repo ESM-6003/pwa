@@ -139,7 +139,7 @@ La hoja contiene las siguientes pestañas:
 2. Abre **Gestión de Usuarios** desde el menú.
 3. Completa DNI, nombre, apellido, rol y PIN inicial de seis dígitos.
 4. Comparte el PIN inicial por un canal seguro. El sistema lo guarda como hash y exige cambiarlo en el primer acceso.
-5. Después de cambiarlo, el usuario puede registrar una passkey desde **Configurar este dispositivo**. En ese dispositivo podrá iniciar sesión con DNI y autenticación del teléfono, sin escribir el PIN.
+5. Después de cambiarlo, el usuario puede registrar una passkey desde el menú **Habilitar datos biométricos** → **Configurar este dispositivo**. En ese dispositivo podrá iniciar sesión con DNI y autenticación del teléfono, sin escribir el PIN.
 
 Para cambiar el PIN más adelante, el usuario inicia sesión y elige **Cambiar PIN**. Se solicita el PIN actual y el nuevo PIN de seis dígitos.
 Al guardarlo se invalidan las demás sesiones; en otros dispositivos hay que volver a iniciar sesión.

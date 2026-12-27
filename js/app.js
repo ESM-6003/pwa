@@ -58,7 +58,8 @@ class ESMApp {
       'fichaje-terminal': ESMFichajeTerminalModule,
       historial: ESMHistorialModule,
       usuarios: ESMUsuariosModule,
-      'cambiar-pin': ESMChangePinModule
+      'cambiar-pin': ESMChangePinModule,
+      'datos-biometricos': ESMDatosBiometricosModule
     };
 
     console.log('[App] Módulos registrados:', Object.keys(this.modules));
@@ -250,7 +251,8 @@ class ESMApp {
       { id: 'home', label: '🏠 Inicio' },
       { id: 'fichaje-personal', label: '📱 Fichaje Personal' },
       { id: 'historial', label: '📋 Historial' },
-      { id: 'cambiar-pin', label: '🔐 Cambiar PIN' }
+      { id: 'cambiar-pin', label: '🔐 Cambiar PIN' },
+      { id: 'datos-biometricos', label: '👆 Habilitar datos biométricos' }
     ];
 
     const adminItems = [
@@ -260,11 +262,11 @@ class ESMApp {
     ];
 
     if (role === 'administrador') {
-      return [...baseItems, { id: 'fichaje-terminal', label: '🔧 Terminal Admin' }, ...adminItems];
+      return [...baseItems, { id: 'fichaje-terminal', label: '🖥️ Fichaje en terminal' }, ...adminItems];
     }
 
     if (role === 'docente') {
-      return [...baseItems, { id: 'fichaje-terminal', label: '🖥️ Terminal' }];
+      return [...baseItems, { id: 'fichaje-terminal', label: '🖥️ Fichaje en terminal' }];
     }
 
     return baseItems;
@@ -434,7 +436,8 @@ class ESMLoginModule {
 
           <div class="login-footer">
             <p class="text-secondary text-center">
-              <small>Escuela Superior de Música de Salta</small>
+              <small>Escuela Superior de Música de Salta N.º 6003<br>
+                Av. Lucrecia Barquet esq. Benjamín Ávila, Barrio El Huaico</small>
             </p>
           </div>
         </div>

@@ -78,7 +78,7 @@ El origen permitido del navegador se configura en `wrangler.jsonc`. Si la PWA se
 
 1. El usuario inicia sesión con el DNI y el PIN inicial que le compartió un administrador.
 2. En el primer acceso, cambia obligatoriamente ese PIN.
-3. Desde el inicio, elige **Configurar este dispositivo** y confirma el diálogo del sistema. El teléfono puede pedir huella, Face ID o el código de desbloqueo configurado en el dispositivo.
+3. En el menú, elige **Habilitar datos biométricos**, pulsa **Configurar este dispositivo** y confirma el diálogo del sistema. El teléfono puede pedir huella, Face ID o el código de desbloqueo configurado en el dispositivo.
 4. En los siguientes accesos desde ese dispositivo, ingresa su DNI y elige la opción de passkey.
 5. Para cada fichaje personal, la PWA solicita ubicación y luego una verificación WebAuthn nueva vinculada al tipo de marcación y a esa ubicación.
 6. El PIN continúa disponible como alternativa.

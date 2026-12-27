@@ -239,7 +239,7 @@ test('out-of-range attendance shows server distances without asking for PIN', as
   assert.equal(pinPrompts, 1);
 });
 
-test('home explains unavailable passkeys and preserves registration errors', async () => {
+test('biometric settings explain unavailable passkeys and preserve registration errors', async () => {
   const context = loadPasskeys();
   const status = { textContent: '' };
   const button = { disabled: false, textContent: '' };
@@ -252,18 +252,36 @@ test('home explains unavailable passkeys and preserves registration errors', asy
     getPasskeyAuthMethod: () => 'pin'
   };
   context.esmUtils = { showToast() {} };
-  vm.runInContext(source('../../../js/modules/home.js') + '\nglobalThis.Home = ESMHomeModule;', context);
-  const home = new context.Home();
-  await home.updatePasskeyStatus();
+  vm.runInContext(
+    source('../../../js/modules/datos-biometricos.js') +
+      '\nglobalThis.BiometricSettings = ESMDatosBiometricosModule;',
+    context
+  );
+  const settings = new context.BiometricSettings();
+  await settings.updatePasskeyStatus();
   assert.equal(button.disabled, true);
   assert.match(status.textContent, /institución/);
 
   context.passkeys.apiUrl = 'https://passkeys.example';
   context.passkeys.register = async () => { throw new Error('Registro cancelado'); };
   context.passkeys.hasCredential = async () => false;
-  await home.registerPasskey();
+  await settings.registerPasskey();
   assert.equal(button.disabled, false);
   assert.equal(status.textContent, 'Registro cancelado');
+});
+
+test('biometric settings are in the menu, not the home page', () => {
+  const context = loadPasskeys();
+  context.esmAuth = { getUser: () => ({ nombre: 'Usuario', rol: 'docente' }) };
+  context.document = { addEventListener() {} };
+  context.window.addEventListener = () => {};
+  vm.runInContext(source('../../../js/app.js') + '\nglobalThis.App = ESMApp;', context);
+  vm.runInContext(source('../../../js/modules/home.js') + '\nglobalThis.Home = ESMHomeModule;', context);
+  const menu = new context.App().getMenuItems('docente');
+  assert.ok(menu.some(item => item.id === 'datos-biometricos'));
+  const container = {};
+  new context.Home().render(container);
+  assert.doesNotMatch(container.innerHTML, /btn-register-passkey|home-info/);
 });
 
 test('service worker does not intercept verifier requests', () => {
@@ -279,6 +297,7 @@ test('service worker does not intercept verifier requests', () => {
   const serviceWorker = source('../../../service-worker.js');
   assert.match(serviceWorker, /js\/modules\/usuarios\.js/);
   assert.match(serviceWorker, /js\/modules\/cambiar-pin\.js/);
+  assert.match(serviceWorker, /js\/modules\/datos-biometricos\.js/);
   vm.runInContext(serviceWorker, context);
   for (const url of [
     'https://passkeys.example/passkeys/auth/options',

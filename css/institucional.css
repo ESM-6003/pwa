@@ -321,7 +321,9 @@ body {
   min-height: 40px;
 }
 
-.app-container .passkey-card {
+.app-container .biometric-settings {
+  max-width: 720px;
+  margin: 0 auto;
   border-left: 4px solid #9a2439;
 }
 

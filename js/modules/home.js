@@ -33,37 +33,6 @@ class ESMHomeModule {
             `).join('')}
           </div>
 
-          <section class="card passkey-card">
-            <div class="card-body">
-              <h3>Acceso con passkey</h3>
-              <p class="text-secondary">
-                Usa la autenticación del teléfono (huella, rostro o clave del dispositivo).
-                La aplicación no recibe ni guarda tus datos biométricos.
-              </p>
-              <button id="btn-register-passkey" class="btn btn-primary">
-                Configurar este dispositivo
-              </button>
-              <p id="passkey-status" class="text-secondary mt-md" role="status"></p>
-            </div>
-          </section>
-
-          <div class="home-info">
-            <div class="card">
-              <div class="card-header">
-                <h4>ℹ️ Información</h4>
-              </div>
-              <div class="card-body">
-                <p>
-                  <strong>Institución:</strong><br>
-                  Escuela Superior de Música de Salta N.º 6003
-                </p>
-                <p class="mt-md">
-                  <strong>Ubicación:</strong><br>
-                  Av. Lucrecia Barquet esq. Benjamín Ávila, Barrio El Huaico
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     `;
@@ -71,67 +40,6 @@ class ESMHomeModule {
 
   init() {
     this.setupStyles();
-    const passkeyButton = document.getElementById('btn-register-passkey');
-    if (passkeyButton) {
-      passkeyButton.addEventListener('click', () => this.registerPasskey());
-      this.updatePasskeyStatus();
-    }
-  }
-
-  async updatePasskeyStatus() {
-    const status = document.getElementById('passkey-status');
-    const button = document.getElementById('btn-register-passkey');
-    if (!status || !button) return;
-
-    if (!esmPasskeys.isSupported()) {
-      status.textContent = esmPasskeys.unavailableReason();
-      button.disabled = true;
-      return;
-    }
-
-    if (!esmAuth.getPasskeySessionToken()) {
-      status.textContent =
-        'El servidor aún no habilitó passkeys para esta cuenta. El acceso con PIN sigue disponible; consulta a administración para activar passkeys.';
-      button.disabled = true;
-      return;
-    }
-
-    if (esmAuth.getPasskeyAuthMethod() !== 'pin') {
-      status.textContent =
-        'Para agregar una passkey, cierra sesión y vuelve a iniciar con DNI y PIN.';
-      button.disabled = true;
-      return;
-    }
-
-    try {
-      const registered = await esmPasskeys.hasCredential();
-      status.textContent = registered
-        ? 'Tu cuenta ya tiene una passkey registrada. Puedes agregar otro dispositivo.'
-        : 'Configura una passkey para iniciar sesión y fichar con este dispositivo.';
-      button.textContent = registered ? 'Agregar otro dispositivo' : 'Configurar este dispositivo';
-    } catch (error) {
-      status.textContent = error.message;
-      button.disabled = true;
-    }
-  }
-
-  async registerPasskey() {
-    const button = document.getElementById('btn-register-passkey');
-    const status = document.getElementById('passkey-status');
-    if (!button || !status) return;
-
-    button.disabled = true;
-    status.textContent = 'Sigue las indicaciones del teléfono para configurar la passkey.';
-    try {
-      const result = await esmPasskeys.register();
-      esmUtils.showToast(result.message, 'success');
-      button.disabled = false;
-      await this.updatePasskeyStatus();
-    } catch (error) {
-      status.textContent = error.message;
-      esmUtils.showToast(error.message, 'error');
-      button.disabled = false;
-    }
   }
 
   getRoleLabel(role) {
@@ -167,8 +75,8 @@ class ESMHomeModule {
       cards.push({
         id: 'fichaje-terminal',
         icon: '🖥️',
-        title: 'Terminal',
-        description: 'Acceso a computadora institucional',
+        title: 'Fichaje en terminal',
+        description: 'Marca con DNI y PIN en una computadora compartida autorizada',
         action: 'Ir a Terminal'
       });
     }
@@ -178,8 +86,8 @@ class ESMHomeModule {
         {
           id: 'fichaje-terminal',
           icon: '🖥️',
-          title: 'Terminal Admin',
-          description: 'Gestionar terminales y permisos',
+          title: 'Fichaje en terminal',
+          description: 'Marca con DNI y PIN en una computadora compartida autorizada',
           action: 'Ir a Terminal'
         },
         {
@@ -252,19 +160,6 @@ class ESMHomeModule {
 
       .home-card h3 {
         margin-bottom: var(--spacing-sm);
-      }
-
-      .home-info {
-        margin-top: var(--spacing-xl);
-      }
-
-      .passkey-card {
-        margin-bottom: var(--spacing-xl);
-      }
-
-      .home-info .card-body p {
-        margin-bottom: 0;
-        font-size: 0.95rem;
       }
 
       @media (max-width: 575px) {
