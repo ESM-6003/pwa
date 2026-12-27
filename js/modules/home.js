@@ -71,16 +71,6 @@ class ESMHomeModule {
       }
     ];
 
-    if (role === 'docente') {
-      cards.push({
-        id: 'fichaje-terminal',
-        icon: '🖥️',
-        title: 'Fichaje en terminal',
-        description: 'Marca con DNI y PIN en una computadora compartida autorizada',
-        action: 'Ir a Terminal'
-      });
-    }
-
     if (role === 'administrador') {
       cards.push(
         {

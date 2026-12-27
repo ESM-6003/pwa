@@ -159,6 +159,76 @@ test('users with a temporary PIN cannot navigate to other modules', () => {
   assert.equal(redirected, true);
 });
 
+test('only administrators can see and navigate to terminal attendance', () => {
+  const context = loadPasskeys();
+  let role = 'docente';
+  context.window.location = { hash: '#/fichaje-terminal' };
+  context.esmAuth = {
+    isAuthenticated: () => true,
+    getUser: () => ({ nombre: 'Usuario', rol: role })
+  };
+  context.esmUtils = { showToast() {} };
+  context.document = { addEventListener() {} };
+  context.window.addEventListener = () => {};
+  vm.runInContext(source('../../../js/app.js') + '\nglobalThis.App = ESMApp;', context);
+  vm.runInContext(source('../../../js/modules/home.js') + '\nglobalThis.Home = ESMHomeModule;', context);
+  const app = new context.App();
+  const home = new context.Home();
+  let shown = '';
+  app.modules['fichaje-terminal'] = class {};
+  app.showHomeModule = () => { shown = 'home'; };
+  app.showModule = name => { shown = name; };
+
+  assert.equal(app.getMenuItems(role).some(item => item.id === 'fichaje-terminal'), false);
+  assert.equal(home.getHomeCards(role).some(item => item.id === 'fichaje-terminal'), false);
+  assert.ok(home.getHomeCards(role).some(item => item.id === 'fichaje-personal'));
+  app.handleNavigation();
+  assert.equal(shown, 'home');
+  assert.equal(context.window.location.hash, '#/home');
+
+  role = 'administrador';
+  assert.ok(app.getMenuItems(role).some(item => item.id === 'fichaje-terminal'));
+  assert.ok(home.getHomeCards(role).some(item => item.id === 'fichaje-terminal'));
+  context.window.location.hash = '#/fichaje-terminal';
+  app.handleNavigation();
+  assert.equal(shown, 'fichaje-terminal');
+});
+
+test('terminal attendance sends the administrator session to the backend', async () => {
+  const context = loadPasskeys();
+  const nodes = {
+    'terminal-dni': { value: '11111111' },
+    'terminal-pin': { value: '123456' }
+  };
+  context.localStorage = { getItem: () => 'terminal-1' };
+  context.document = { getElementById: id => nodes[id] };
+  context.esmAuth = { getSessionToken: () => 'admin-session' };
+  context.esmUtils = {
+    validateDNI: () => ({ valid: true }),
+    validatePIN: () => ({ valid: true })
+  };
+  context.app = { showLoading() {} };
+  vm.runInContext(source('../../../js/api.js') + '\nglobalThis.api = esmApi;', context);
+  vm.runInContext(
+    source('../../../js/modules/fichaje-terminal.js') +
+      '\nglobalThis.Terminal = ESMFichajeTerminalModule;',
+    context
+  );
+  let submitted;
+  context.api.request = async (_method, _path, body) => {
+    submitted = body;
+    return { success: true };
+  };
+  const terminal = new context.Terminal();
+  terminal.disableInputs = () => {};
+  terminal.showSuccessMessage = () => {};
+  terminal.clearInputs = () => {};
+  await terminal.handleTerminalFichaje('ingreso');
+  assert.equal(submitted.origen, 'terminal');
+  assert.equal(submitted.terminalId, 'terminal-1');
+  assert.equal(submitted.sessionToken, 'admin-session');
+});
+
 test('personal attendance requests location then passkey without confirmation dialogs', async () => {
   const context = loadPasskeys();
   const calls = [];

@@ -19,6 +19,10 @@ function loadBackend() {
       ['ID'],
       ['f-1', new Date().toISOString(), '', 11111111],
       ['f-2', new Date().toISOString(), '', 22222222]
+    ],
+    terminales: [
+      ['ID', 'Nombre', 'Ubicación', 'Estado'],
+      ['terminal-1', 'Terminal', '', 'activa']
     ]
   };
   const properties = new Map();
@@ -146,7 +150,10 @@ test('admin-created accounts must replace the initial PIN before using the app',
     dni: '33333333',
     pin: '123456',
     tipo: 'ingreso',
-    origen: 'terminal'
+    origen: 'celular',
+    lat: -24.783,
+    lng: -65.410,
+    accuracy: 10
   }).code, 'PIN_CHANGE_REQUIRED');
   assert.equal(context.lookupUserForPasskey_({ dni: '33333333' }).success, false);
 
@@ -175,6 +182,40 @@ test('admin-created accounts must replace the initial PIN before using the app',
   assert.equal(nextLogin.user.pinChangeRequired, false);
   assert.equal(post('auth/validate', { dni: '33333333', pin: '123456' }).success, false);
   assert.equal(sheets.usuarios.length, 5);
+});
+
+test('terminal attendance requires an active administrator session and authorized terminal', () => {
+  const { post, sheets } = loadBackend();
+  const admin = post('auth/validate', { dni: '99999999', pin: '999999' });
+  const teacher = post('auth/validate', { dni: '11111111', pin: '123456' });
+  const attendance = {
+    dni: '11111111', pin: '123456', tipo: 'ingreso', origen: 'terminal',
+    terminalId: 'terminal-1'
+  };
+  const originalCount = sheets.fichajes.length;
+
+  assert.equal(post('fichaje/registrar', attendance).code, 'SESSION_EXPIRED');
+  assert.equal(post('fichaje/registrar', {
+    ...attendance, sessionToken: teacher.sessionToken
+  }).code, 'FORBIDDEN');
+  assert.equal(post('fichaje/registrar', {
+    ...attendance, sessionToken: admin.sessionToken, terminalId: null
+  }).code, 'TERMINAL_NOT_FOUND');
+  assert.equal(post('fichaje/registrar', {
+    ...attendance, sessionToken: admin.sessionToken, terminalId: 'other'
+  }).code, 'TERMINAL_NOT_FOUND');
+  assert.equal(sheets.fichajes.length, originalCount);
+
+  const success = post('fichaje/registrar', { ...attendance, sessionToken: admin.sessionToken });
+  assert.equal(success.success, true);
+  assert.equal(sheets.fichajes.length, originalCount + 1);
+  assert.equal(sheets.fichajes.at(-1)[3], '11111111');
+
+  sheets.usuarios[3][6] = 'inactivo';
+  assert.equal(post('fichaje/registrar', {
+    ...attendance, sessionToken: admin.sessionToken
+  }).code, 'SESSION_EXPIRED');
+  assert.equal(sheets.fichajes.length, originalCount + 1);
 });
 
 test('user creation is admin-only and rejects duplicate DNI values', () => {

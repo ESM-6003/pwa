@@ -18,7 +18,7 @@
 
 **ESM Salta PWA** es una aplicación web progresiva (PWA) diseñada para la Escuela Superior de Música de Salta que permite gestionar:
 
-- ✅ **Fichaje Docente**: Registrar ingreso y salida desde celular o terminal
+- ✅ **Fichaje Docente**: Registrar ingreso y salida desde celular; la terminal se habilita desde una sesión de administrador
 - ✅ **Autenticación**: Sistema seguro con DNI y PIN
 - ✅ **Geolocalización**: Validación de ubicación (celular)
 - ✅ **Almacenamiento**: Google Sheets como base de datos
@@ -285,10 +285,12 @@ Rol: docente
 **Requisitos:**
 - Computadora con navegador
 - Conexión a internet
+- Sesión de administrador y terminal autorizada
 
 **Pruebas:**
 - ✅ Acceso desde terminal autorizada
 - ✅ Rechazo desde terminal no autorizada
+- ✅ Rechazo de sesiones que no sean de administrador
 - ✅ Limpieza de datos después del fichaje
 - ✅ Sonido de confirmación
 

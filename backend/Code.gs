@@ -580,7 +580,20 @@
         code: 'INVALID_TYPE'
       };
     }
-    
+
+    if (origen === 'terminal') {
+      const actor = getSessionUser_(sessionToken);
+      if (!actor) {
+        return { success: false, error: 'La sesión venció o no es válida.', code: 'SESSION_EXPIRED' };
+      }
+      if (actor.rol !== 'administrador') {
+        return { success: false, error: 'Solo un administrador puede usar la terminal de fichaje.', code: 'FORBIDDEN' };
+      }
+      if (!terminalId) {
+        return { success: false, error: 'Terminal no autorizada', code: 'TERMINAL_NOT_FOUND' };
+      }
+    }
+
     // Validar credenciales
     const authResult = validateCredentials(dni, pin, terminalId);
     if (!authResult.success) {

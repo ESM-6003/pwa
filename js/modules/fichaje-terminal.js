@@ -128,7 +128,8 @@ class ESMFichajeTerminalModule {
         null,
         null,
         null,
-        this.terminalId
+        this.terminalId,
+        esmAuth.getSessionToken()
       );
 
       if (result.success) {

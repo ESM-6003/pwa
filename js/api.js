@@ -80,7 +80,7 @@ class ESMApi {
   /**
    * Registrar fichaje
    */
-  async registrarFichaje(dni, pin, tipo, origen, lat = null, lng = null, accuracy = null, terminalId = null) {
+  async registrarFichaje(dni, pin, tipo, origen, lat = null, lng = null, accuracy = null, terminalId = null, sessionToken = null) {
     return this.request('POST', 'fichaje/registrar', {
       dni,
       pin,
@@ -89,7 +89,8 @@ class ESMApi {
       lat,
       lng,
       accuracy,
-      terminalId
+      terminalId,
+      sessionToken
     });
   }
 

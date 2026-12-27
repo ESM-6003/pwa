@@ -265,10 +265,6 @@ class ESMApp {
       return [...baseItems, { id: 'fichaje-terminal', label: '🖥️ Fichaje en terminal' }, ...adminItems];
     }
 
-    if (role === 'docente') {
-      return [...baseItems, { id: 'fichaje-terminal', label: '🖥️ Fichaje en terminal' }];
-    }
-
     return baseItems;
   }
 
@@ -300,6 +296,13 @@ class ESMApp {
       window.location.hash = '#/home';
       this.showHomeModule();
       esmUtils.showToast('Solo un administrador puede dar de alta usuarios.', 'error');
+      return;
+    }
+
+    if (moduleName === 'fichaje-terminal' && (!user || user.rol !== 'administrador')) {
+      window.location.hash = '#/home';
+      this.showHomeModule();
+      esmUtils.showToast('Solo un administrador puede acceder a la terminal de fichaje.', 'error');
       return;
     }
 

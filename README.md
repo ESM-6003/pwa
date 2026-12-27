@@ -35,8 +35,8 @@ Aplicación web progresiva para gestión administrativa y académica de la insti
    - Validación por geolocalización
    - Historial personal
 
-3. **Fichaje Docente - Modo Terminal**
-   - Interfaz para computadora institucional
+3. **Fichaje en terminal**
+   - Interfaz para computadora institucional accesible solo con sesión de administrador
    - Validación de terminal autorizada
    - Limpieza automática de datos
 
@@ -169,14 +169,12 @@ Hoja: auditoria
 5. Ingresa PIN
 6. ✓ Fichaje registrado
 
-### Docente - Fichaje Terminal
+### Administrador - Fichaje en terminal
 
-1. Llega a una terminal institucional
-2. Ingresa DNI (8 dígitos)
-3. Ingresa PIN (6 dígitos)
-4. Toca "INGRESO"
-5. ✓ Fichaje registrado
-6. Los datos se limpian automáticamente
+1. Inicia sesión como administrador en una terminal institucional autorizada
+2. Abre "Fichaje en terminal"
+3. La persona que ficha ingresa su DNI y PIN y toca "INGRESO"
+4. El fichaje queda registrado y los datos se limpian automáticamente
 
 ### Administrador - Consultar Reportes
 
