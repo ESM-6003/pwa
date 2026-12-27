@@ -11,9 +11,10 @@ class ESMHomeModule {
       <div class="home-container">
         <div class="container">
           <div class="home-welcome">
+            <span class="home-eyebrow">ESCUELA SUPERIOR DE MÚSICA · SALTA</span>
             <h1>Bienvenido, ${user.nombre}</h1>
             <p class="text-secondary">
-              Rol: <strong>${this.getRoleLabel(user.rol)}</strong>
+              Tu espacio de gestión · <strong>${this.getRoleLabel(user.rol)}</strong>
             </p>
           </div>
 
@@ -59,10 +60,6 @@ class ESMHomeModule {
                 <p class="mt-md">
                   <strong>Ubicación:</strong><br>
                   Av. Lucrecia Barquet esq. Benjamín Ávila, Barrio El Huaico
-                </p>
-                <p class="mt-md">
-                  <strong>Versión de la App:</strong><br>
-                  1.0.0
                 </p>
               </div>
             </div>

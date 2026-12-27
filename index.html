@@ -21,6 +21,7 @@
   <!-- Estilos -->
   <link rel="stylesheet" href="css/pwa-style.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/institucional.css">
 
   <!-- Protección contra zoom -->
   <style>
@@ -37,10 +38,13 @@
     <!-- Barra de estado / Encabezado -->
     <header id="app-header" class="app-header" style="display: none;">
       <div class="header-content">
-        <button id="btn-menu" class="btn-icon" style="display: none;">
+        <button id="btn-menu" class="btn-icon" aria-label="Abrir menú" style="display: none;">
           <span>☰</span>
         </button>
-        <h1 class="header-title">ESM Salta</h1>
+        <div class="header-brand">
+          <img src="img/logo-escuela.png" alt="">
+          <div><strong>ESM Salta</strong><span>Espacio de gestión</span></div>
+        </div>
         <div id="user-menu" class="user-menu" style="display: none;">
           <span id="user-name"></span>
         </div>
@@ -52,7 +56,7 @@
       <div class="drawer-content">
         <div class="drawer-header">
           <h2>Menú</h2>
-          <button id="btn-close-drawer" class="btn-icon">✕</button>
+          <button id="btn-close-drawer" class="btn-icon" aria-label="Cerrar menú">✕</button>
         </div>
         <ul id="drawer-menu" class="drawer-menu">
           <!-- Se llena dinámicamente -->

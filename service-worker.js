@@ -3,7 +3,7 @@
  * Gestiona caché, sincronización y funcionamiento offline
  */
 
-const CACHE_VERSION = 'v1.1.6';
+const CACHE_VERSION = 'v1.1.7';
 const CACHE_NAME = `esm-pwa-${CACHE_VERSION}`;
 
 // Archivos a cachear al instalar
@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
   'manifest.json',
   'css/pwa-style.css',
   'css/responsive.css',
+  'css/institucional.css',
   'js/config.js',
   'js/app.js',
   'js/api.js',
@@ -28,7 +29,8 @@ const STATIC_ASSETS = [
   'js/modules/usuarios.js',
   'js/modules/cambiar-pin.js',
   'img/icon-192.svg',
-  'img/icon-512.svg'
+  'img/icon-512.svg',
+  'img/logo-escuela.png'
 ].map(path => new URL(path, self.registration.scope).href);
 
 /**

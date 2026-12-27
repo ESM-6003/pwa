@@ -52,6 +52,75 @@ test('shows why passkeys are unavailable on login and retains PIN login', () => 
   assert.match(container.innerHTML, /id="btn-login"/);
 });
 
+test('remembering DNI is optional, follows successful logins, and can be undone', async () => {
+  const context = loadPasskeys(true);
+  const values = new Map();
+  const handlers = {};
+  const node = () => ({
+    value: '', checked: false, textContent: '', style: {}, disabled: false,
+    addEventListener(type, handler) { handlers[`${this.id}:${type}`] = handler; },
+    focus() {}
+  });
+  const nodes = Object.fromEntries(
+    ['login-form', 'dni', 'pin', 'remember-dni', 'btn-login', 'btn-passkey-login',
+      'dni-error', 'pin-error', 'login-errors', 'login-info']
+      .map(id => [id, Object.assign(node(), { id })])
+  );
+  context.localStorage = {
+    getItem: key => values.get(key) || null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key)
+  };
+  context.document = {
+    getElementById: id => nodes[id],
+    addEventListener() {}
+  };
+  context.window.addEventListener = () => {};
+  context.window.location = { hash: '' };
+  context.esmUtils = {
+    validateDNI: () => ({ valid: true }),
+    validatePIN: () => ({ valid: true }),
+    showToast() {}
+  };
+  let success = false;
+  context.esmAuth = {
+    login: async () => success ? { success: true, user: { nombre: 'Usuario' } } : { success: false, error: 'Error' },
+    loginWithPasskey: async () => ({ success: true, user: { nombre: 'Usuario' } })
+  };
+  vm.runInContext(
+    source('../../../js/app.js') +
+      '\nglobalThis.Login = ESMLoginModule; app = { showHomeModule() {} };',
+    context
+  );
+  const login = new context.Login();
+  login.init();
+  assert.equal(nodes['remember-dni'].checked, false);
+  nodes.dni.value = '12345678';
+  nodes.pin.value = '123456';
+  nodes['remember-dni'].checked = true;
+  await login.handleLogin({ preventDefault() {} });
+  assert.equal(values.has('esm_remembered_dni'), false);
+
+  success = true;
+  await login.handleLogin({ preventDefault() {} });
+  assert.equal(values.get('esm_remembered_dni'), '12345678');
+  assert.equal([...values.values()].includes('123456'), false);
+
+  nodes.dni.value = '';
+  nodes['remember-dni'].checked = false;
+  new context.Login().init();
+  assert.equal(nodes.dni.value, '12345678');
+  assert.equal(nodes['remember-dni'].checked, true);
+  nodes['remember-dni'].checked = false;
+  handlers['remember-dni:change']();
+  assert.equal(values.has('esm_remembered_dni'), false);
+
+  nodes.dni.value = '87654321';
+  nodes['remember-dni'].checked = true;
+  await login.handlePasskeyLogin();
+  assert.equal(values.get('esm_remembered_dni'), '87654321');
+});
+
 test('first PIN change does not ask for the temporary PIN again', () => {
   const context = loadPasskeys();
   context.esmAuth = { getUser: () => ({ pinChangeRequired: true }) };

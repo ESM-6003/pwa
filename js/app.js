@@ -224,6 +224,7 @@ class ESMApp {
       const link = document.createElement('a');
       link.href = `#/${item.id}`;
       link.textContent = item.label;
+      link.addEventListener('click', () => this.closeDrawer());
       
       li.appendChild(link);
       drawerMenu.appendChild(li);
@@ -371,9 +372,10 @@ class ESMLoginModule {
       <div class="login-container">
         <div class="login-card">
           <div class="login-header">
-            <img src="img/icon-192.svg" alt="Logo ESM" class="login-logo">
+            <img src="img/logo-escuela.png" alt="Logo de la Escuela Superior de Música" class="login-logo">
+            <span class="login-eyebrow">ESCUELA N.º 6003 · SALTA</span>
             <h1>Escuela Superior de Música</h1>
-            <p class="text-secondary">Sistema de Gestión - Salta</p>
+            <p>Tu espacio de gestión</p>
           </div>
 
           <form id="login-form" class="login-form">
@@ -386,6 +388,7 @@ class ESMLoginModule {
                 placeholder="Ej: 12345678" 
                 maxlength="8"
                 inputmode="numeric"
+                autocomplete="username"
                 required
               >
               <small id="dni-error" class="form-error"></small>
@@ -400,10 +403,16 @@ class ESMLoginModule {
                 placeholder="••••••" 
                 maxlength="6"
                 inputmode="numeric"
+                autocomplete="current-password"
                 required
               >
               <small id="pin-error" class="form-error"></small>
             </div>
+
+            <label class="remember-dni">
+              <input type="checkbox" id="remember-dni">
+              <span>Recordar mi DNI en este dispositivo<small>No actives esta opción en dispositivos compartidos.</small></span>
+            </label>
 
             <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-login">
               Iniciar Sesión
@@ -425,7 +434,7 @@ class ESMLoginModule {
 
           <div class="login-footer">
             <p class="text-secondary text-center">
-              <small>Versión 1.0.0</small>
+              <small>Escuela Superior de Música de Salta</small>
             </p>
           </div>
         </div>
@@ -442,8 +451,51 @@ class ESMLoginModule {
       this.handlePasskeyLogin();
     });
 
-    // Enfocar DNI
-    document.getElementById('dni').focus();
+    const dniInput = document.getElementById('dni');
+    const remember = document.getElementById('remember-dni');
+    try {
+      const savedDni = localStorage.getItem('esm_remembered_dni');
+      if (savedDni && /^\d{8}$/.test(savedDni)) {
+        dniInput.value = savedDni;
+        remember.checked = true;
+      }
+    } catch (error) {
+      this.showRememberError(error);
+    }
+    remember.addEventListener('change', () => {
+      if (!remember.checked) {
+        try {
+          localStorage.removeItem('esm_remembered_dni');
+        } catch (error) {
+          this.showRememberError(error);
+        }
+      }
+    });
+
+    if (!dniInput.value) dniInput.focus();
+  }
+
+  rememberDni(dni) {
+    try {
+      if (document.getElementById('remember-dni').checked) {
+        localStorage.setItem('esm_remembered_dni', String(dni).replace(/\D/g, ''));
+      } else {
+        localStorage.removeItem('esm_remembered_dni');
+      }
+      return true;
+    } catch (error) {
+      this.showRememberError(error);
+      return false;
+    }
+  }
+
+  showRememberError(error) {
+    console.error('[Login] No se pudo gestionar el DNI recordado:', error);
+    const message = 'No se pudo guardar o borrar el DNI en este dispositivo. Revisa los permisos de almacenamiento del navegador.';
+    const info = document.getElementById('login-info');
+    info.textContent = message;
+    info.style.display = 'block';
+    esmUtils.showToast(message, 'warning');
   }
 
   async handleLogin(e) {
@@ -479,13 +531,11 @@ class ESMLoginModule {
       const result = await esmAuth.login(dniInput.value, pinInput.value);
 
       if (result.success) {
-        esmUtils.showToast('¡Bienvenido! ' + result.user.nombre, 'success');
-        
-        // Redirigir a home
-        setTimeout(() => {
-          window.location.hash = '#/home';
-          app.showHomeModule();
-        }, 500);
+        if (this.rememberDni(dniInput.value)) {
+          esmUtils.showToast('¡Bienvenido! ' + result.user.nombre, 'success');
+        }
+        window.location.hash = '#/home';
+        app.showHomeModule();
       } else {
         const errorDiv = document.getElementById('login-errors');
         errorDiv.textContent = result.error;
@@ -538,11 +588,11 @@ class ESMLoginModule {
         return;
       }
 
-      esmUtils.showToast('¡Bienvenido! ' + result.user.nombre, 'success');
-      setTimeout(() => {
-        window.location.hash = '#/home';
-        app.showHomeModule();
-      }, 500);
+      if (this.rememberDni(dniInput.value)) {
+        esmUtils.showToast('¡Bienvenido! ' + result.user.nombre, 'success');
+      }
+      window.location.hash = '#/home';
+      app.showHomeModule();
     } finally {
       this.isLoading = false;
       passkeyBtn.disabled = false;

@@ -21,6 +21,7 @@ Aplicación web progresiva para gestión administrativa y académica de la insti
 
 1. **Autenticación**
    - Login con DNI y PIN
+   - Opción de recordar el DNI en el dispositivo después de ingresar; se puede desactivar en la pantalla de acceso. No guarda el PIN y no se recomienda en dispositivos compartidos.
    - PIN inicial con cambio obligatorio y cambio posterior desde la cuenta
    - El cambio de PIN invalida las sesiones anteriores
    - Login y confirmación de fichajes con passkey, cuando el verificador esté desplegado
